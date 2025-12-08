@@ -38,5 +38,11 @@
       }),
       (e.__SV = 1));
   })(document, window.posthog || []);
-  posthog.init('phc_UkPIw4G03PN96NfnZ15j9jyl9dfAnyOT3WGIMSFevJy', { api_host: 'https://us.i.posthog.com', defaults: '2025-05-24' });
+  posthog.init('phc_UkPIw4G03PN96NfnZ15j9jyl9dfAnyOT3WGIMSFevJy', { 
+    api_host: 'https://us.i.posthog.com', 
+    defaults: '2025-05-24',
+    person_profiles: 'identified_only',
+    disable_session_recording: true,
+    disable_surveys: true
+  });
 </script>

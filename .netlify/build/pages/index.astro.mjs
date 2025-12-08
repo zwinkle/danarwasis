@@ -1,7 +1,7 @@
 /* empty css                                  */
 import { c as createComponent, a as renderComponent, r as renderTemplate, m as maybeRenderHead, b as addAttribute } from '../chunks/astro/server_CDYocFU9.mjs';
 import 'kleur/colors';
-import { $ as $$PostHogLayout } from '../chunks/PostHogLayout_BQO1AsqA.mjs';
+import { $ as $$PostHogLayout } from '../chunks/PostHogLayout_Btz-eMZd.mjs';
 import { $ as $$Layout } from '../chunks/Layout_CwjZe8HC.mjs';
 export { renderers } from '../renderers.mjs';
 

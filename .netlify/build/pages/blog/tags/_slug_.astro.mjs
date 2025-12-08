@@ -3,7 +3,7 @@ import { d as createAstro, c as createComponent, a as renderComponent, r as rend
 import 'kleur/colors';
 import { $ as $$Layout } from '../../../chunks/Layout_CwjZe8HC.mjs';
 import { g as getNotionPosts } from '../../../chunks/notion_WGoXYyK3.mjs';
-import { $ as $$PostHogLayout } from '../../../chunks/PostHogLayout_BQO1AsqA.mjs';
+import { $ as $$PostHogLayout } from '../../../chunks/PostHogLayout_Btz-eMZd.mjs';
 export { renderers } from '../../../renderers.mjs';
 
 const $$Astro = createAstro("https://danarwasis.my.id");

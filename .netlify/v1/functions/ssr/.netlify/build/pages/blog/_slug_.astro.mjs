@@ -5,7 +5,7 @@ import 'clsx';
 import { $ as $$Layout } from '../../chunks/Layout_CwjZe8HC.mjs';
 /* empty css                                     */
 import { g as getNotionPosts, a as getNotionPost } from '../../chunks/notion_WGoXYyK3.mjs';
-import { $ as $$PostHogLayout } from '../../chunks/PostHogLayout_BQO1AsqA.mjs';
+import { $ as $$PostHogLayout } from '../../chunks/PostHogLayout_Btz-eMZd.mjs';
 export { renderers } from '../../renderers.mjs';
 
 const $$Astro$2 = createAstro("https://danarwasis.my.id");

@@ -2,7 +2,7 @@
 import { c as createComponent, a as renderComponent, r as renderTemplate, u as unescapeHTML, b as addAttribute, m as maybeRenderHead } from '../chunks/astro/server_CDYocFU9.mjs';
 import 'kleur/colors';
 import { g as getNotionPosts } from '../chunks/notion_WGoXYyK3.mjs';
-import { $ as $$PostHogLayout } from '../chunks/PostHogLayout_BQO1AsqA.mjs';
+import { $ as $$PostHogLayout } from '../chunks/PostHogLayout_Btz-eMZd.mjs';
 import { $ as $$Layout } from '../chunks/Layout_CwjZe8HC.mjs';
 export { renderers } from '../renderers.mjs';
 
