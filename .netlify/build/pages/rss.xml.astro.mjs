@@ -1,4 +1,4 @@
-import { g as getNotionPosts, a as getNotionPost } from '../chunks/notion_BBsuOFvB.mjs';
+import { g as getNotionPosts, a as getNotionPost } from '../chunks/notion_WGoXYyK3.mjs';
 import rss from '@astrojs/rss';
 export { renderers } from '../renderers.mjs';
 

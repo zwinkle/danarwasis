@@ -1,53 +1,55 @@
 ---
+import PostHogLayout from "../layouts/PostHogLayout.astro";
 import Layout from "../layouts/Layout.astro";
 
 export const prerender = false;
 ---
 
-<Layout title="Walah, nyasar" description="Halaman yang kamu cari bukan disini.">
-	<div class="flex min-h-80vh p-12 max-w-6xl mx-auto relative items-center justify-center">
-		<main class="flex flex-col gap-2 slide-enter-content max-w-sm text-center bg-gradient-to-t from-#101417 to-#212a34 p-8 rounded-3xl">
-			<h1 class="text-center text-3xl font-bold text-#e5e7eb">404</h1>
-			<div class="w-full h-full max-w-xs max-h-xs relative mx-auto flex items-center justify-center my-4">
-				<div class="flex flex-col" id="ghost">
-					<div id="ghost-body" class="rounded-t-full w32 h34 grid place-items-center bg-white"></div>
-					<div class="grid place-items-center absolute top-12 z-100 left-1/2 -translate-x-1/2">
-						<div
-							class="face w-20 h7"
-							style="--left-lower-rotation:20deg;--left-lower-position:40%;--left-upper-rotation:0deg;--left-upper-position:0%;--right-lower-rotation:-20deg;--right-lower-position:40%;--right-upper-rotation:0deg;--right-upper-position:0%;--face-rotation-x:0deg;--face-rotation-y:0deg;--face-rotation-z:0deg;">
-							<div class="eye left">
-								<div class="lower">
-									<div class="lid"></div>
+<PostHogLayout>
+	<Layout title="Walah, nyasar" description="Halaman yang kamu cari bukan disini.">
+		<div class="flex min-h-80vh p-12 max-w-6xl mx-auto relative items-center justify-center">
+			<main class="flex flex-col gap-2 slide-enter-content max-w-sm text-center bg-gradient-to-t from-#101417 to-#212a34 p-8 rounded-3xl">
+				<h1 class="text-center text-3xl font-bold text-#e5e7eb">404</h1>
+				<div class="w-full h-full max-w-xs max-h-xs relative mx-auto flex items-center justify-center my-4">
+					<div class="flex flex-col" id="ghost">
+						<div id="ghost-body" class="rounded-t-full w32 h34 grid place-items-center bg-white"></div>
+						<div class="grid place-items-center absolute top-12 z-100 left-1/2 -translate-x-1/2">
+							<div
+								class="face w-20 h7"
+								style="--left-lower-rotation:20deg;--left-lower-position:40%;--left-upper-rotation:0deg;--left-upper-position:0%;--right-lower-rotation:-20deg;--right-lower-position:40%;--right-upper-rotation:0deg;--right-upper-position:0%;--face-rotation-x:0deg;--face-rotation-y:0deg;--face-rotation-z:0deg;">
+								<div class="eye left">
+									<div class="lower">
+										<div class="lid"></div>
+									</div>
+									<div class="upper">
+										<div class="lid"></div>
+									</div>
 								</div>
-								<div class="upper">
-									<div class="lid"></div>
+								<div class="eye right">
+									<div class="lower">
+										<div class="lid"></div>
+									</div>
+									<div class="upper">
+										<div class="lid"></div>
+									</div>
 								</div>
 							</div>
-							<div class="eye right">
-								<div class="lower">
-									<div class="lid"></div>
-								</div>
-								<div class="upper">
-									<div class="lid"></div>
-								</div>
+							<div id="ghost-bottom" class="grid grid-cols-5 w-full -mt-4 z-2">
+								{
+									Array.from({ length: 5 }).map((_, i) => (
+										<div class:list={["w-full h7 rounded-50px", i % 2 === 0 ? "bg-white" : "bg-#151b20"]} />
+									))
+								}
 							</div>
 						</div>
 					</div>
-					<div id="ghost-bottom" class="grid grid-cols-5 w-full -mt-4 z-2">
-						{
-							Array.from({ length: 5 }).map((_, i) => (
-								<div class:list={["w-full h7 rounded-50px", i % 2 === 0 ? "bg-white" : "bg-#151b20"]} />
-							))
-						}
-					</div>
-				</div>
+				<h2 class="text-center text-lg text-white">Lah!?</h2>
+				<p class="text-center text-gray-400">Halaman yang kamu cari bukan disini.</p>
+				<a href="/" class="text-center text-white underline">Ke Beranda</a>
+				</main>
 			</div>
-			<h2 class="text-center text-lg text-white">Lah!?</h2>
-			<p class="text-center text-gray-400">Halaman yang kamu cari bukan disini.</p>
-			<a href="/" class="text-center text-white underline">Ke Beranda</a>
-		</main>
-	</div>
-</Layout>
+		</Layout>
+</PostHogLayout>
 
 <script is:inline>
 	console.log("Eyes animation credited to Zed Dash on https://codepen.io/z-/pen/wvBPvby, with some modification");
@@ -142,19 +144,7 @@ export const prerender = false;
 		if (states[state] == undefined) return;
 		face.setAttribute(
 			"style",
-			`
-        --left-lower-rotation:${states[state].left.lower.rotation}deg;
-        --left-lower-position:${states[state].left.lower.position}%;
-        --left-upper-rotation:${states[state].left.upper.rotation}deg;
-        --left-upper-position:${states[state].left.upper.position}%;
-        --right-lower-rotation:${states[state].right.lower.rotation}deg;
-        --right-lower-position:${states[state].right.lower.position}%;
-        --right-upper-rotation:${states[state].right.upper.rotation}deg;
-        --right-upper-position:${states[state].right.upper.position}%;
-        --face-rotation-x:${states[state].face.rotationX}deg;
-        --face-rotation-y:${states[state].face.rotationY}deg;
-        --face-rotation-z:${states[state].face.rotationZ}deg;
-    `
+			`\n        --left-lower-rotation:${states[state].left.lower.rotation}deg;\n        --left-lower-position:${states[state].left.lower.position}%;\n        --left-upper-rotation:${states[state].left.upper.rotation}deg;\n        --left-upper-position:${states[state].left.upper.position}%;\n        --right-lower-rotation:${states[state].right.lower.rotation}deg;\n        --right-lower-position:${states[state].right.lower.position}%;\n        --right-upper-rotation:${states[state].right.upper.rotation}deg;\n        --right-upper-position:${states[state].right.upper.position}%;\n        --face-rotation-x:${states[state].face.rotationX}deg;\n        --face-rotation-y:${states[state].face.rotationY}deg;\n        --face-rotation-z:${states[state].face.rotationZ}deg;\n    `
 		);
 	};
 
@@ -262,17 +252,17 @@ export const prerender = false;
 		--position: var(--right-upper-position);
 	}
 
-    @keyframes float {
-        0%,
-        100% {
-            transform: translateY(-1%);
-        }
-        50% {
-            transform: translateY(1%);
-        }
-    }
+	@keyframes float {
+		0%,
+		100% {
+			transform: translateY(-1%);
+		}
+		50% {
+			transform: translateY(1%);
+		}
+	}
 
-    #ghost{
-        animation: float 2s ease-in-out infinite;
-    }
+	#ghost{
+		animation: float 2s ease-in-out infinite;
+	}
 </style>

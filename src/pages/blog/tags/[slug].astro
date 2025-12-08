@@ -69,40 +69,39 @@ const postsByYear = posts.reduce<Record<number, TaggedPost[]>>((acc, post) => {
 								{year}
 							</div>
 							<ul class="mt-4 z-50 gap-4 grid slide-enter-content">
-							{yearPosts
-								.slice()
-								.sort((a, b) => (b.publishedAt?.getTime() ?? 0) - (a.publishedAt?.getTime() ?? 0))
-								.map((post, postIndex: number) => (
+								{yearPosts
+									.slice()
+									.sort((a, b) => (b.publishedAt?.getTime() ?? 0) - (a.publishedAt?.getTime() ?? 0))
+									.map((post, postIndex: number) => (
 										<li
-										class:list={[
-											"mt-2 relative",
-											{
-												"before:(content-['ID'] absolute -left-10 bg-#5551 text-#888 bg-opacity-25 px-2 py-1 text-xs rounded-md) lang-id":
-												post.isIdLang,
-											},
-										]}
-										style={`--enter-stage: ${yearIndex > 0 ? yearIndex : ""}${postIndex + 2} !important;`}>
-										<a
-										href={`/blog/${post.slug}`}
-										class="inline-block duration-200 transition-all transform inline-flex items-end gap-4 opacity-90 hover:opacity-100">
-										<p>
-											{post.title}
-											{post.publishedAt && (
-												<span class="text-xs text-gray-500 inline-block">
-													{post.publishedAt.toLocaleDateString("en-US", {
-														day: "2-digit",
-														month: "long",
-													})}
-												</span>
-											)}
-										</p>
-										</a>
-									</li>
-								)}
+											class:list={[
+												"mt-2 relative",
+												{
+													"before:(content-['ID'] absolute -left-10 bg-#5551 text-#888 bg-opacity-25 px-2 py-1 text-xs rounded-md) lang-id":
+														post.isIdLang,
+												},
+											]}
+											style={`--enter-stage: ${yearIndex > 0 ? yearIndex : ""}${postIndex + 2} !important;`}>
+											<a
+												href={`/blog/${post.slug}`}
+												class="inline-block duration-200 transition-all transform inline-flex items-end gap-4 opacity-90 hover:opacity-100">
+												<p>
+													{post.title}
+													{post.publishedAt && (
+														<span class="text-xs text-gray-500 inline-block">
+															{post.publishedAt.toLocaleDateString("en-US", {
+																day: "2-digit",
+																month: "long",
+															})}
+														</span>
+													)}
+												</p>
+											</a>
+										</li>
+									))}
 							</ul>
 						</div>
-			))
-			}
+					))
 		</div>
 	</DefautLayout>
 </PostHogLayout>

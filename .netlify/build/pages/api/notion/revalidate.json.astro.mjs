@@ -1,4 +1,4 @@
-import { i as invalidateNotionCacheForPage } from '../../../chunks/notion_BBsuOFvB.mjs';
+import { i as invalidateNotionCacheForPage } from '../../../chunks/notion_WGoXYyK3.mjs';
 export { renderers } from '../../../renderers.mjs';
 
 const prerender = false;

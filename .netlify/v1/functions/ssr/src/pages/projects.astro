@@ -1,4 +1,5 @@
 ---
+import PostHogLayout from "../layouts/PostHogLayout.astro";
 import Layout from "../layouts/Layout.astro";
 import projects from "../data/projects";
 import type { Project } from "../types/Project";
@@ -6,6 +7,7 @@ import type { Project } from "../types/Project";
 const projectKeys = Object.keys(projects) as Array<keyof typeof projects>;
 ---
 
+<PostHogLayout>
 <Layout title="Zwinkle projects, sedikit project dari saya" description="Memang tidak seberapa, karena saya juga masih belajar dan mencoba.">
 	<div class="flex min-h-screen p-12 max-w-6xl mx-auto relative">
 		<main class="w-full flex flex-col gap-6">
@@ -98,3 +100,4 @@ const projectKeys = Object.keys(projects) as Array<keyof typeof projects>;
 		});
 	});
 </script>
+</PostHogLayout>

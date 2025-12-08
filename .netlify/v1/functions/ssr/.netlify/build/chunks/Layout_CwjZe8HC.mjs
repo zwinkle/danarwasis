@@ -1,4 +1,4 @@
-import { d as createAstro, c as createComponent, b as addAttribute, e as renderScript, r as renderTemplate, a as renderComponent, m as maybeRenderHead, n as defineScriptVars, u as unescapeHTML, o as renderHead, f as renderSlot } from './astro/server_BpWn34nF.mjs';
+import { d as createAstro, c as createComponent, b as addAttribute, e as renderScript, r as renderTemplate, a as renderComponent, m as maybeRenderHead, o as defineScriptVars, u as unescapeHTML, n as renderHead, f as renderSlot } from './astro/server_CDYocFU9.mjs';
 import 'kleur/colors';
 import 'clsx';
 /* empty css                          */
@@ -28,7 +28,7 @@ const $$Astro$2 = createAstro("https://danarwasis.my.id");
 const $$Footer = createComponent(($$result, $$props, $$slots) => {
   const Astro2 = $$result.createAstro($$Astro$2, $$props, $$slots);
   Astro2.self = $$Footer;
-  return renderTemplate`${maybeRenderHead()}<footer class="py-4 px-4 text-xs text-center slide-enter-content pb-32"> <p style="--enter-stage: 10 !important;"> <a href="https://creativecommons.org/licenses/by-nc-sa/4.0" target="_blank" rel="external nofollow noopener noreferrer" class="underline">CC BY-NC-SA 4.0</a> <span id="year"></span> © Zwinkle | <a href="/privacy" class="underline">Kebijakan Privasi</a> | <a href="/disclaimer" class="underline">Pernyataan</a> | <a href="https://danarwasis.betteruptime.com" target="_blank" rel="external nofollow noopener noreferrer" class="underline">Status</a> </p> ${renderScript($$result, "D:/code/PORTOFOLIO/danarwasis/src/components/Footer.astro?astro&type=script&index=0&lang.ts")}  <p style="--enter-stage: 11 !important;">
+  return renderTemplate`${maybeRenderHead()}<footer class="py-4 px-4 text-xs text-center slide-enter-content pb-32"> <p style="--enter-stage: 10 !important;"> <a href="https://creativecommons.org/licenses/by-nc-sa/4.0" target="_blank" rel="external nofollow noopener noreferrer" class="underline">CC BY-NC-SA 4.0</a> <span id="year"></span> © Zwinkle | <a href="/privacy" class="underline">Kebijakan Privasi</a> | <a href="/disclaimer" class="underline">Pernyataan</a> | <a href="https://status.danarwasis.my.id" target="_blank" rel="external nofollow noopener noreferrer" class="underline">Status</a> </p> ${renderScript($$result, "D:/code/PORTOFOLIO/danarwasis/src/components/Footer.astro?astro&type=script&index=0&lang.ts")}  <p style="--enter-stage: 11 !important;">
 Dibuat oleh <a href="https://github.com/zwinkle" target="_blank" rel="external nofollow noopener noreferrer" class="underline">Zwinkle</a> menggunakan <a href="https://astro.build" target="_blank" rel="external nofollow noopener noreferrer" class="underline">Astro</a>, <a href="https://unocss.dev/" target="_blank" rel="external nofollow noopener noreferrer" class="underline">UnoCSS</a> </p> </footer>`;
 }, "D:/code/PORTOFOLIO/danarwasis/src/components/Footer.astro", void 0);
 

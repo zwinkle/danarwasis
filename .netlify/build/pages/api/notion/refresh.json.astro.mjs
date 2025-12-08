@@ -1,4 +1,4 @@
-import { r as rebuildNotionCache } from '../../../chunks/notion_BBsuOFvB.mjs';
+import { r as rebuildNotionCache } from '../../../chunks/notion_WGoXYyK3.mjs';
 export { renderers } from '../../../renderers.mjs';
 
 const prerender = false;
