@@ -1,0 +1,14 @@
+Judul: Akhirnya lulus CCNA setelah 3 bulan belajar
+Tags: networking, certification, ccna
+
+Jadi gw akhirnya lulus CCNA kmrn setelah belajar 3 bulan.
+Resource yang gw pake: Jeremy's IT Lab di YouTube (gratis, lengkap banget),
+Boson ExSim buat latihan soal, sama lab pake Packet Tracer.
+
+Yang paling susah: subnetting sama OSPF area types. Gw sampe bikin
+flashcard sendiri biar hafal.
+
+Tips buat yang mau CCNA:
+- Jangan cuma nonton video, WAJIB lab
+- Boson worth it banget, soal2nya lebih susah dari ujian asli
+- Fokus subnetting, ini fundamental yang kepake terus
