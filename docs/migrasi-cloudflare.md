@@ -338,6 +338,37 @@ Pemeriksaan fungsional (`verify.cjs`, 20 pemeriksaan) juga lulus di build baru:
 charset UTF-8, footer + atribusi, konten dari CMS, toggle tema sekali klik tanpa
 kilatan, `View Transition` aktif.
 
+### Ikon dari CMS tidak muncul
+
+Setelah migrasi ke upgrade, ikon sosial di beranda dan ikon nav/portofolio
+tampil kosong (kotak tanpa gambar). Dua penyebab berbeda:
+
+1. `facebook` ditulis `i-myna-brand-facebook` di frontmatter Markdown
+   (`src/content/home/beranda.md`). UnoCSS hanya memindai file yang melewati
+   pipeline Vite, sedangkan frontmatter Markdown tidak pernah lewat pipeline
+   itu, sehingga kelasnya tidak pernah di-generate.
+2. `i-myna-diagram` (ikon menu Portfolio di `Header.astro`) tidak ada di
+   koleksi `@iconify-json/mynaui`; nama ikon yang salah tidak menghasilkan CSS
+   dan tidak memunculkan error build.
+
+Perbaikan:
+
+- `unocss.config.ts` menambahkan `safelist` yang dibangun oleh
+  `contentIconClasses()`: membaca `src/content/**/*.{md,mdx}` dan
+  `src/data/**/*.{yml,yaml}`, mengambil semua token `i-myna-*`/`i-solar-*`, lalu
+  memasukkannya ke safelist. Ikon baru dari CMS otomatis ikut ter-generate saat
+  build tanpa perlu menyentuh config.
+- `i-myna-diagram` diganti `i-myna-layers-three` (nama yang valid).
+- Konsekuensi `npm run dev`: menambah ikon baru di CMS perlu restart dev server,
+  karena safelist dihitung saat config dimuat.
+
+Cara memverifikasi tanpa membuka browser: cari nama kelas ikon di CSS hasil build.
+Kalau tidak ada, ikonnya tidak akan tampil.
+
+```bash
+grep -c "i-myna-brand-facebook" dist/_astro/*.css   # harus >= 1
+```
+
 ### Rollback upgrade
 
 ```bash
@@ -407,3 +438,8 @@ cutover stabil minimal 7 hari.
   yang dipakai sekarang `package-lock.json`.
 - Mengubah `src/styles/prose-page.css` saat `npm run dev` perlu restart dev
   server, karena file itu dibaca sebagai `preflights` di `unocss.config.ts`.
+- Menambah ikon baru lewat CMS saat `npm run dev` juga perlu restart dev server
+  (safelist ikon dihitung saat config dimuat). Build produksi tidak terpengaruh.
+- `/portfolio/` dan `/projects/` sebelumnya memakai `min-h-screen`, sehingga
+  footer terdorong ke bawah viewport saat konten pendek (beda dengan `/blog/`).
+  Pembungkus itu dihapus agar footer selalu menempel konten seperti di blog.

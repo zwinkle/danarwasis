@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { IconifyJSON } from '@iconify-json/mynaui/index.js'
 import {
@@ -7,9 +8,38 @@ import {
     presetWind3,
     transformerVariantGroup,
 } from 'unocss'
-const proseCSS = fileURLToPath(new URL('./src/styles/prose-page.css', import.meta.url))
+const root = fileURLToPath(new URL('.', import.meta.url))
+const proseCSS = join(root, 'src/styles/prose-page.css')
+
+/**
+ * Kelas ikon yang ditulis di frontmatter Markdown (CMS) atau file data tidak
+ * pernah melewati pipeline Vite, sehingga UnoCSS tidak menemukannya dan ikon
+ * tampil kosong. Kumpulkan manual dari file konten/data sebagai safelist.
+ * Catatan: saat `npm run dev`, menambah ikon baru di CMS perlu restart dev
+ * server agar kelasnya ikut di-generate.
+ */
+function contentIconClasses(): string[] {
+    const found = new Set<string>()
+    const scan = (dir: string) => {
+        let entries
+        try {
+            entries = readdirSync(dir, { recursive: true, withFileTypes: true })
+        } catch {
+            return
+        }
+        for (const entry of entries) {
+            if (!entry.isFile() || !/\.(md|mdx|ya?ml)$/.test(entry.name)) continue
+            const text = readFileSync(join(entry.parentPath, entry.name), 'utf8')
+            for (const match of text.matchAll(/i-(?:myna|solar)-[a-z0-9-]+/g)) found.add(match[0])
+        }
+    }
+    scan(join(root, 'src/content'))
+    scan(join(root, 'src/data'))
+    return [...found]
+}
 
 export default defineConfig({
+    safelist: contentIconClasses(),
     // Gaya artikel dimuat sebagai preflight, bukan lewat `import` di layout,
     // supaya urutan CSS sama dengan sebelum upgrade: reset -> gaya artikel ->
     // utilitas -> global.css. Dengan begitu utilitas di dalam artikel (mis.

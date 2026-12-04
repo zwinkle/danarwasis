@@ -72,7 +72,13 @@ content:
           - name: icon
             label: Ikon
             type: string
-            description: Class ikon, mis. i-myna-brand-github
+            description: >-
+              Nama kelas ikon Iconify. Pakai `i-myna-brand-...` (mis.
+              i-myna-brand-github, i-myna-brand-facebook, i-myna-brand-x,
+              i-myna-brand-instagram, i-myna-brand-linkedin,
+              i-myna-brand-youtube) atau `i-myna-envelope`.
+              Nama harus benar-benar ada di koleksi mynaui/solar — kalau salah,
+              ikon tampil kosong.
       - name: body
         label: Paragraf perkenalan
         type: rich-text

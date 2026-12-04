@@ -13,7 +13,7 @@ const caseStudies = (await getCollection("caseStudies", ({ data }) => !data.draf
 	title={page.seoTitle ?? page.title}
 	description={page.seoDescription ?? page.description ?? ""}
 >
-	<div class="flex min-h-screen p-12 max-w-4xl mx-auto relative">
+	<div class="flex p-12 max-w-4xl mx-auto relative">
 		<main class="w-full flex flex-col gap-8">
 			<div class="slide-enter-content">
 				<h1 class="text-3xl font-bold font-lexend dark:text-#e5e7eb">{page.title}</h1>
