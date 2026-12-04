@@ -5,8 +5,17 @@
   "observability": {
     "enabled": true
   },
+  // Worker ini assets-only (tidak ada `main`): tidak ada kode yang berjalan saat
+  // request, sehingga `vars` runtime tidak akan pernah dibaca.
+  //
+  // NOTION_TOKEN dan NOTION_BD_ID dipakai oleh `astro build` (SSG), jadi
+  // tempatnya adalah Workers Builds -> Settings > Build > Build variables and
+  // secrets (masuk ke `process.env` container CI), bukan `vars` di sini.
+  // Phase 2 memindahkan konten ke Git sehingga kedua variabel itu tidak lagi
+  // dibutuhkan saat build.
   "assets": {
     "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
   }
 }

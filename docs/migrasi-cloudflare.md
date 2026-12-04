@@ -44,7 +44,10 @@ Perubahan:
 - Dependency tak terpakai dihapus: `@astrojs/netlify`, `@netlify/functions`,
   `@upstash/redis`, `@astrojs/mdx`, `astro-expressive-code` (+2 plugin), `@types/bun`.
 
-Build memerlukan env (lokal: `.env`, CI: build environment):
+Build memerlukan env (lokal: `.env`, CI: **Settings → Build → Build variables and
+secrets**). Ini **build-time**, bukan runtime: Worker yang di-deploy hanya
+menyajikan `dist/` (assets-only, tanpa `main`), sehingga `vars` runtime tidak
+pernah dibaca sedangkan `astro build` hanya melihat `process.env` container CI.
 
 ```
 NOTION_TOKEN=...        # integration token Notion (read-only ke database blog)
