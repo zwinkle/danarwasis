@@ -1,3 +1,4 @@
 import projects from "./projects.yml"
+import type { ProjectCategory } from "../types/Project"
 
-export default projects
+export default projects as ProjectCategory[]

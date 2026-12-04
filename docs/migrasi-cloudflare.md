@@ -127,6 +127,51 @@ URL host eksternal. Cover lama (`pingvin.danarwasis.my.id`) sudah mati (host
 Zeabur mengembalikan halaman error), jadi field `thumbnail` dikosongkan, bukan
 dipertahankan sebagai URL rusak.
 
+### Struktur media dan alur kerja CMS
+
+Gambar konten disimpan **per artikel**, bukan flat:
+
+```
+public/images/blog/
+└── diterima-di-pti-ums/
+    └── cover.webp        →  /images/blog/diterima-di-pti-ums/cover.webp
+```
+
+`.pages.yml` memakai media bernama `blog` (`input: public/images/blog`,
+`output: /images/blog`), jadi field cover di CMS hanya menampilkan isi folder
+blog. Cover contoh ini 2086x1173 JPEG 544 KB (berisi EXIF/GPS) dioptimasi
+menjadi 1600x900 WebP 173 KB tanpa metadata.
+
+`src/data/projects.yml` sekarang berupa **array kategori**, bukan object
+`network/python/web/college`. Alasannya: `type: file` + `fields` di Pages CMS
+hanya bisa mengedit key yang dideklarasikan, sehingga kategori baru tidak bisa
+ditambah dari UI. Dengan bentuk array (`list: true` + field `category`), kategori
+bisa ditambah/dihapus/diurutkan dari menu **Proyek**.
+
+Label CMS: **Blog**, **Portofolio**, **Proyek** (nilai `name` tetap
+`blog`/`caseStudies`/`projects` karena itu identitas, bukan tampilan).
+
+Slug: `filename: "{primary}.md"` default `field: false`, artinya nama file
+dibentuk dari judul **saat artikel dibuat** dan tidak ikut berubah saat judul
+diedit kemudian — URL lama tetap aman.
+
+### Membatasi jumlah build saat mengedit banyak konten
+
+Pages CMS tidak punya tombol "simpan semua": setiap simpan = satu commit =
+satu build. Untuk menghindari build beruntun:
+
+1. Cloudflare → Worker `danarwasis` → **Settings → Build → Branch control**,
+   pastikan production branch hanya branch produksi.
+2. Matikan **preview builds** (atau biarkan preview, tapi jangan edit di branch
+   produksi). Edit konten di branch kerja, mis. `content`.
+3. Di Pages CMS pilih branch `content`. Commit masuk ke sana tanpa memicu build
+   produksi.
+4. Setelah semua perubahan selesai, merge `content` → branch produksi satu kali
+   → satu build, satu deploy.
+
+Alternatif kalau ingin melihat hasil sambil menulis: `npm run dev` lokal (tidak
+memakai build CI sama sekali).
+
 ### Langkah lanjutan (terpisah dari Phase 2)
 
 1. Upgrade Astro 5.7 → 7.4 (butuh Node ≥ 22.23.4), UnoCSS 0.61 → 66

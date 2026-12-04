@@ -4,7 +4,8 @@ import Layout from "../layouts/Layout.astro";
 import projects from "../data/projects";
 import type { Project } from "../types/Project";
 
-const projectKeys = Object.keys(projects) as Array<keyof typeof projects>;
+const totalSoFar = (index: number) =>
+	projects.slice(0, index).reduce((acc, group) => acc + group.projects.length, 0);
 ---
 
 <PostHogLayout>
@@ -17,26 +18,18 @@ const projectKeys = Object.keys(projects) as Array<keyof typeof projects>;
 			</div>
 			<div class="flex flex-col gap-16" style={`--enter-stage: 0 !important;`}>
 				{
-					projectKeys.map((key, keyIndex: number) => {
-						const _projects = projects[key] as unknown as Project[];
-						let prevProjectLength = 0;
-
-						if (keyIndex > 0) {
-							prevProjectLength = projectKeys
-								.slice(0, keyIndex)
-								.map((k) => projects[k].length)
-								.reduce((acc, curr) => acc + curr);
-						}
+					projects.map((group, keyIndex: number) => {
+						const prevProjectLength = totalSoFar(keyIndex);
 
 						return (
 							<div class="flex flex-col gap-4 relative pt-8">
 								<h2 class="absolute text-6xl top-0 left-0 font-mono stroke-blueGray dark:(text-d-base) text-l-base opacity-20 font-bold capitalize -z-1 text-stroke slide-enter-content">
 									<div style={`--enter-stage: ${prevProjectLength  + 2} !important;`}>
-										{key}
+										{group.category}
 									</div>
 								</h2>
 								<div class=" grid sm:grid-cols-2 md:grid-cols-3 gap-3 slide-enter-content">
-									{_projects.map((p: Project, projectIndex) => {
+									{group.projects.map((p: Project, projectIndex) => {
 										const pContent = (
 											<>
 												<div class="mouses absolute w-10 h-10 blur-3xl dark:(bg-white) bg-black" style="display: none;" />

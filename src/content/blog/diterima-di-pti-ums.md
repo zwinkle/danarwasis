@@ -5,7 +5,7 @@ date: 2022-09-05
 updated: 2025-12-16
 tags:
   - story
-thumbnail: /images/siwal-crop.jpg
+thumbnail: /images/blog/diterima-di-pti-ums/cover.webp
 credit: zwinkle
 draft: false
 ---

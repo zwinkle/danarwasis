@@ -1,18 +1,24 @@
 # Konfigurasi Pages CMS (https://pagescms.org) — CMS visual berbasis Git.
 # File ini hanya menjelaskan "apa yang boleh diedit"; tidak memengaruhi build.
-# Semua perubahan dari CMS menjadi commit di branch yang sedang dibuka.
+# Setiap simpan = satu commit ke branch yang sedang dibuka.
 
 media:
-  input: public/images
-  output: /images
+  # Upload gambar blog masuk ke public/images/blog/ dan ditulis ke frontmatter
+  # sebagai /images/blog/.... Buat subfolder per artikel lewat tombol folder
+  # di media library, mis. blog/diterima-di-pti-ums/cover.webp
+  - name: blog
+    label: Gambar blog
+    input: public/images/blog
+    output: /images/blog
 
 content:
   - name: blog
     label: Blog
     type: collection
     path: src/content/blog
-    # Nama file = slug URL (/blog/<slug>/). Jangan pakai prefiks tanggal
-    # agar URL yang sudah terindeks mesin pencari tidak berubah.
+    # Nama file = slug URL (/blog/<slug>/). Pages CMS hanya memakai judul saat
+    # artikel DIBUAT; setelah itu nama file tidak ikut berubah walaupun judul
+    # diedit, jadi URL yang sudah terindeks tidak rusak.
     filename: "{primary}.md"
     view:
       fields: [title, date, tags, draft]
@@ -44,9 +50,11 @@ content:
       - name: thumbnail
         label: Gambar cover
         type: image
+        options:
+          media: blog
         description: >-
-          Opsional. Unggah ke media library (tersimpan di public/images/...).
-          Jangan memakai URL host lain — host eksternal bisa mati dan gambar jadi rusak.
+          Opsional. Simpan di public/images/blog/<slug-artikel>/ agar rapi.
+          Jangan memakai URL host lain — host eksternal bisa mati.
       - name: credit
         label: Kredit gambar
         type: string
@@ -60,7 +68,7 @@ content:
         type: rich-text
 
   - name: caseStudies
-    label: Portfolio (case study)
+    label: Portofolio
     type: collection
     path: src/content/caseStudies
     filename: "{primary}.md"
@@ -106,17 +114,23 @@ content:
         type: rich-text
 
   - name: projects
-    label: Daftar proyek
+    label: Proyek
     type: file
     path: src/data/projects.yml
+    # Seluruh isi file adalah array kategori, jadi kategori bisa ditambah,
+    # dihapus, dan diurutkan ulang langsung dari CMS.
+    list: true
     fields:
-      # Empat kategori di bawah sengaja ditulis eksplisit (bukan component)
-      # agar struktur YAML tidak berubah saat disimpan dari CMS.
-      - name: network
-        label: Network
+      - name: category
+        label: Kategori
+        type: string
+        required: true
+        description: Judul kategori yang tampil di /projects/, mis. Network, Python, Web, Kuliah.
+      - name: projects
+        label: Daftar proyek
         type: object
         list: true
-        fields: &projectFields
+        fields:
           - name: name
             label: Nama proyek
             type: string
@@ -133,24 +147,9 @@ content:
             label: Ikon
             type: string
             description: Class ikon Solar, mis. i-solar-globus-bold-duotone
-      - name: python
-        label: Python
-        type: object
-        list: true
-        fields: *projectFields
-      - name: web
-        label: Web
-        type: object
-        list: true
-        fields: *projectFields
-      - name: college
-        label: Kuliah
-        type: object
-        list: true
-        fields: *projectFields
 
 settings:
   content:
-    # Pertahankan key frontmatter yang tidak dijelaskan di atas (mis. field
-    # tambahan di masa depan) saat file disimpan dari CMS.
+    # Pertahankan key frontmatter yang tidak dijelaskan di atas saat file
+    # disimpan dari CMS.
     merge: true

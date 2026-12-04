@@ -1,19 +1,24 @@
-# leave url blank to block the link
-# image is a icon aside the project name, you can use any icon from https://icon-sets.iconify.design/solar/
----
-network:
+# Kategori proyek untuk halaman /projects/.
+# Urutan kategori di sini = urutan tampil. Tambah/hapus/ubah lewat Pages CMS
+# (menu "Proyek"), bukan dengan mengedit file ini manual.
+# `image` adalah class ikon Solar (https://icon-sets.iconify.design/solar/).
+# Kosongkan `url` untuk menonaktifkan tautan.
+- category: Network
+  projects:
     - name: Redesign WAN UMS
       description: Migrasi 12 site ke SD-WAN — BGP, IPSec, QoS. Latency -40%, failover <3s
-      url: /portfolio/redesign-wan-ums
+      url: /portfolio/redesign-wan-ums/
       image: i-solar-globus-bold-duotone
 
-python:
+- category: Python
+  projects:
     - name: HEIC2PNG
       description: Konversi file HEIC ke PNG
       url: https://github.com/zwinkle/heic2png/
       image: i-solar-gallery-edit-bold-duotone
 
-web:
+- category: Web
+  projects:
     - name: Aplikasi Penilaian
       description: Website Penilaian SMP Muhammadiyah Plus Purwodadi
       url: https://github.com/zwinkle/muhiplus
@@ -24,7 +29,8 @@ web:
       url: https://supervisi.danarwasis.my.id
       image: i-solar-diploma-bold-duotone
 
-college:
+- category: Kuliah
+  projects:
     - name: Tugas Kuliah
       description: Rekap Tugas Kuliah
       url: https://github.com/zwinkle/college
