@@ -12,6 +12,72 @@ media:
     output: /images/blog
 
 content:
+  - name: home
+    label: Beranda
+    type: collection
+    path: src/content/home
+    filename: "{primary}.md"
+    # Beranda hanya satu file (beranda.md). Tombol tambah/hapus dimatikan agar
+    # tidak ada entri kedua yang menimpa halaman utama.
+    operations:
+      create: false
+      delete: false
+    view:
+      fields: [name, greeting]
+      primary: name
+    fields:
+      - name: name
+        label: Nama utama (judul besar)
+        type: string
+        required: true
+      - name: alias
+        label: Nama panggilan
+        type: string
+        description: Tampil kecil di samping nama, mis. Zwinkle.
+      - name: greeting
+        label: Sapaan
+        type: string
+        required: true
+        description: Mis. Halo, aku Danar Wasis Pambudi
+      - name: role
+        label: Status / peran
+        type: string
+        required: true
+        description: Mis. Mahasiswa S1 Pendidikan Teknik Informatika.
+      - name: socialLabel
+        label: Label tombol sosial
+        type: string
+        description: Mis. Aku ada di
+      - name: seoTitle
+        label: Judul tab & SEO
+        type: string
+        description: Untuk <title> dan Open Graph. Kosongkan untuk memakai sapaan.
+      - name: seoDescription
+        label: Deskripsi SEO
+        type: text
+        description: Meta description, ~150-160 karakter.
+      - name: socials
+        label: Tautan sosial
+        type: object
+        list: true
+        fields:
+          - name: name
+            label: Nama
+            type: string
+            required: true
+          - name: link
+            label: URL
+            type: string
+            required: true
+          - name: icon
+            label: Ikon
+            type: string
+            description: Class ikon, mis. i-myna-brand-github
+      - name: body
+        label: Paragraf perkenalan
+        type: rich-text
+        description: Markdown. Mendukung tautan, mis. [portfolio network](/portfolio/).
+
   - name: blog
     label: Blog
     type: collection
@@ -147,6 +213,42 @@ content:
             label: Ikon
             type: string
             description: Class ikon Solar, mis. i-solar-globus-bold-duotone
+
+  - name: pageHeaders
+    label: Judul Halaman
+    type: file
+    path: src/data/headers.yml
+    fields:
+      - name: blog
+        label: Halaman Blog
+        type: object
+        fields: &headerFields
+          - name: title
+            label: Judul
+            type: string
+            required: true
+          - name: tagline
+            label: Tagline
+            type: string
+            description: Teks kecil di samping judul.
+          - name: description
+            label: Deskripsi
+            type: text
+            description: Paragraf pembuka di bawah judul.
+          - name: seoTitle
+            label: Judul tab & SEO
+            type: string
+          - name: seoDescription
+            label: Deskripsi SEO
+            type: text
+      - name: portfolio
+        label: Halaman Portofolio
+        type: object
+        fields: *headerFields
+      - name: projects
+        label: Halaman Proyek
+        type: object
+        fields: *headerFields
 
 settings:
   content:

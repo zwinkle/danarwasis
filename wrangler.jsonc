@@ -17,5 +17,19 @@
     "directory": "./dist",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
-  }
+  },
+  // Preview / staging
+  // -----------------
+  // Worker ini assets-only tanpa binding, jadi tidak butuh blok `previews`
+  // (blok itu hanya untuk menimpa binding/vars pada Preview deployment).
+  // `wrangler preview` di versi ini masih open beta; alur yang dipakai:
+  //   - Production: branch `main` -> domain produksi.
+  //   - Staging/preview: branch lain -> URL preview
+  //     `https://<version-prefix>-danarwasis.<subdomain>.workers.dev`.
+  //     Aktifkan di dashboard: Workers & Pages -> danarwasis -> Settings ->
+  //     Build -> Enable preview deployments untuk non-production branch.
+  //   - Domain preview khusus (mis. staging-danarwasis.my.id) ditambahkan di
+  //     Workers & Pages -> danarwasis -> Domains -> Add Domain -> pilih
+  //     "Preview"; Cloudflare membuat wildcard DNS + sertifikat sendiri.
+  //   - Lindungi URL preview dengan Cloudflare Access agar tidak diindeks.
 }

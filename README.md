@@ -5,6 +5,14 @@ Simple and clean blog/portfolio website built with <a href="https://astro.build/
 Visit [danarwasis.my.id](https://danarwasis.my.id) for live preview. Situs di-deploy sebagai
 static assets di Cloudflare Workers (tanpa SSR/edge function).
 
+## Credits
+
+Situs ini adalah **fork** dari [xirf/xirf-portofolio](https://github.com/xirf/xirf-portofolio)
+karya **Andika N.P.** ([@xirf](https://github.com/xirf)), lisensi MIT
+(`Copyright (c) 2024 Andika N.P.`). Atribusi lengkap, daftar perubahan, dan lisensi aset
+pihak ketiga ada di [`CREDITS.md`](CREDITS.md). Berkas `LICENSE` dan komentar HTML di
+`src/components/Footer.astro` sengaja tidak diubah.
+
 <!-- image -->
 
 <!-- <figure>

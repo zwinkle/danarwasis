@@ -1,7 +1,6 @@
 ---
 import { getCollection } from "astro:content";
 import DefautLayout from "../../../layouts/Layout.astro";
-import PostHogLayout from "../../../layouts/PostHogLayout.astro";
 
 export async function getStaticPaths() {
 	const posts = await getCollection("blog", ({ data }) => !data.draft);
@@ -49,8 +48,6 @@ const postsByYear = posts.reduce<Record<number, typeof posts>>((acc, post) => {
 	return acc;
 }, {});
 ---
-
-<PostHogLayout>
 	<DefautLayout
 		title="Zwinkle Blog, sekilas kehidupan"
 		description="Sekilas kisah kehidupan saya sebagai Mahasiswa (untuk sekarang ini, besok tidak tahu)">
@@ -104,4 +101,3 @@ const postsByYear = posts.reduce<Record<number, typeof posts>>((acc, post) => {
 					))}
 		</div>
 		</DefautLayout>
-</PostHogLayout>

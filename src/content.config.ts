@@ -87,4 +87,33 @@ const caseStudies = defineCollection({
 	}),
 });
 
-export const collections = { blog, caseStudies };
+/**
+ * Teks halaman beranda di `src/content/home/beranda.md`.
+ * Frontmatter = bagian terstruktur (nama, sapaan, tombol sosial), body Markdown
+ * = paragraf bebas yang tampil di tengah halaman. Diedit lewat Pages CMS.
+ */
+const home = defineCollection({
+	loader: glob({ base: "./src/content/home", pattern: "**/*.md" }),
+	schema: z.object({
+		name: z.string(),
+		alias: optionalText,
+		greeting: z.string(),
+		role: z.string(),
+		socialLabel: optionalText,
+		/** Judul/deskripsi untuk <title>, Open Graph, dan meta description. */
+		seoTitle: optionalText,
+		seoDescription: optionalText,
+		socials: z
+			.array(
+				z.object({
+					name: z.string(),
+					link: z.string(),
+					icon: z.string(),
+				}),
+			)
+			.nullish()
+			.transform((list) => list ?? []),
+	}),
+});
+
+export const collections = { blog, caseStudies, home };

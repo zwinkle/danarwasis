@@ -147,26 +147,41 @@
     }
 }
 
+/* Paragraf beranda berasal dari Markdown (Pages CMS): tautan di dalamnya perlu
+   penekanan yang sama dengan versi statis sebelumnya. */
+.hero-body a {
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+/* Latar root eksplisit untuk kedua tema. Tanpa ini, area yang belum tertutup
+   snapshot View Transition diwarnai backdrop bawaan browser (putih), yang
+   terlihat sebagai blink saat beralih ke mode gelap. `color-scheme` membuat
+   scrollbar/kontrol bawaan ikut berganti tanpa repaint tambahan. */
+html {
+    background-color: #eff1f5;
+    color-scheme: light;
+}
+
+html.dark {
+    background-color: #111215;
+    color-scheme: dark;
+}
+
 ::view-transition-old(root),
 ::view-transition-new(root) {
     animation: none;
     mix-blend-mode: normal;
 }
 
+/* Snapshot baru selalu di atas; animasi tema hanya mengubah clip-path snapshot
+   baru, untuk kedua arah (terang->gelap dan gelap->terang). */
 ::view-transition-old(root) {
     z-index: 1;
 }
 
 ::view-transition-new(root) {
-    z-index: 9999;
-}
-
-.dark::view-transition-old(root) {
-    z-index: 9999;
-}
-
-.dark::view-transition-new(root) {
-    z-index: 1;
+    z-index: 2;
 }
 
 @keyframes slide-enter {

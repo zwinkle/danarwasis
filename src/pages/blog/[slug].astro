@@ -1,7 +1,6 @@
 ---
 import { getCollection, render, type CollectionEntry } from "astro:content";
 import BlogPost from "../../layouts/BlogPost.astro";
-import PostHogLayout from "../../layouts/PostHogLayout.astro";
 
 interface Props {
 	post: CollectionEntry<"blog">;
@@ -27,8 +26,6 @@ export async function getStaticPaths() {
 const { post, prev, next } = Astro.props;
 const { Content, headings } = await render(post);
 ---
-
-<PostHogLayout>
 	<BlogPost
 		title={post.data.title}
 		thumbnail={post.data.thumbnail ?? ""}
@@ -93,4 +90,3 @@ const { Content, headings } = await render(post);
 			</div>
 		</div>
 	</BlogPost>
-</PostHogLayout>

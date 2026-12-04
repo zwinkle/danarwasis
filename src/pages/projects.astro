@@ -1,20 +1,20 @@
 ---
-import PostHogLayout from "../layouts/PostHogLayout.astro";
 import Layout from "../layouts/Layout.astro";
 import projects from "../data/projects";
+import headers from "../data/headers";
 import type { Project } from "../types/Project";
+
+const page = headers.projects;
 
 const totalSoFar = (index: number) =>
 	projects.slice(0, index).reduce((acc, group) => acc + group.projects.length, 0);
 ---
-
-<PostHogLayout>
-<Layout title="Zwinkle projects, sedikit project dari saya" description="Memang tidak seberapa, karena saya juga masih belajar dan mencoba.">
+<Layout title={page.seoTitle ?? page.title} description={page.seoDescription ?? page.description ?? ""}>
 	<div class="flex min-h-screen p-12 max-w-6xl mx-auto relative">
 		<main class="w-full flex flex-col gap-6">
 			<div class="w-full flex flex-col gap-6 slide-enter-content">
-				<h1 class="text-center font-lexend text-3xl font-bold dark:text-#e5e7eb">Projects</h1>
-				<p class="text-center">Yang sedang dikerjakan dan sudah selesai</p>
+				<h1 class="text-center font-lexend text-3xl font-bold dark:text-#e5e7eb">{page.title}</h1>
+				{page.tagline && <p class="text-center">{page.tagline}</p>}
 			</div>
 			<div class="flex flex-col gap-16" style={`--enter-stage: 0 !important;`}>
 				{
@@ -93,4 +93,3 @@ const totalSoFar = (index: number) =>
 		});
 	});
 </script>
-</PostHogLayout>

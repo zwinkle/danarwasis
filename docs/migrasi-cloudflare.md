@@ -180,6 +180,115 @@ memakai build CI sama sekali).
    lalu edit konten lewat UI (setiap simpan = commit).
 3. Hapus `NOTION_TOKEN`/`NOTION_BD_ID` dari Workers Builds variables.
 
+## Phase 3 — Polish, atribusi, dan konten yang bisa diedit (status: selesai)
+
+### Atribusi template
+
+- `CREDITS.md` + bagian *Credits* di README menyebut fork dari
+  [xirf/xirf-portofolio](https://github.com/xirf/xirf-portofolio) (MIT,
+  `Copyright (c) 2024 Andika N.P.`).
+- Footer: paragraf "Dibuat oleh … menggunakan Astro, UnoCSS" ditambah keterangan
+  template asal + tautan. Komentar HTML permintaan penulis template **tidak diubah**,
+  dan `LICENSE` tidak disentuh.
+
+### Bug "©" tampil sebagai "Â©"
+
+Akar masalah bukan font: `PostHogLayout` merender blok `<html><head>` sendiri yang
+membungkus `Layout`, sehingga skrip PostHog (≈2 KB) berada **sebelum**
+`<meta charset="utf-8">` dan tag charset jatuh di byte 2114. HTML hanya menghormati
+deklarasi charset pada 1024 byte pertama, jadi browser jatuh ke windows-1252 dan
+`©` (UTF-8 `C2 A9`) terbaca `Â©`. Teks Indonesia lain tidak terpengaruh karena ASCII.
+
+Perbaikan:
+
+- `PostHogLayout`/`components/posthog.astro` dihapus (PostHog juga dimatikan), jadi
+  `Layout` adalah satu-satunya pemilik `<html>/<head>/<body>`.
+- Footer memakai entitas `&copy;` (ASCII, aman terhadap salah tebak charset) dan
+  tahun dihitung saat build, bukan lewat JS.
+- Verifikasi: `<meta charset>` kembali di byte 44 pada semua halaman hasil build
+  (`dist/index.html`, `dist/privacy/index.html`, dst).
+
+Aturan ke depan: jangan membungkus `Layout.astro` dengan komponen lain yang menulis
+`<html>`/`<head>`; tambahkan tag/meta lewat `BaseHead.astro`.
+
+### Toggle tema: kilatan saat beralih ke mode gelap
+
+Versi sebelumnya membalik arah animasi `clip-path` untuk arah terang→gelap dan
+memindahkan `z-index` pseudo-element berdasarkan kelas `.dark`, sehingga arah ganti
+tema tidak simetris.
+
+Diukur dengan screencast CDP (setiap frame compositor, luminansi rata-rata
+0–255) saat terang → gelap:
+
+- Implementasi lama: `240 → 22 → 240 → 23`. Halaman sempat gelap, lalu tertutup
+  kembali oleh snapshot terang, lalu gelap lagi — inilah blink yang terlihat.
+- Implementasi baru: `240 → 236 → 222 → 199 → 168 → 133 → 103 → 78 → 56 → 37 → 27 → 23`
+  (monoton menurun). Arah gelap → terang juga monoton naik.
+
+Perbaikan (`src/components/ToggleTheme.astro`, `src/styles/global.css`):
+
+- Animasi `clip-path` selalu diterapkan pada `::view-transition-new(root)`
+  (lingkaran membesar dari titik klik) untuk **kedua arah**;
+  `::view-transition-old(root)` tetap statis di bawahnya (`z-index` 1 vs 2).
+- `html` diberi `background-color` eksplisit untuk tema terang/gelap plus
+  `color-scheme`, supaya area yang belum tertutup snapshot tidak diwarnai backdrop
+  putih bawaan browser.
+- Satu listener klik terdelegasi di `document` (dipasang sekali, penjaga
+  `window.__themeToggleReady`), bukan per tombol, agar `ClientRouter` tidak
+  menumpuk listener setiap navigasi.
+- `transitioning` mencegah klik beruntun memicu dua view transition sekaligus.
+
+### Konten yang bisa diedit dari Pages CMS
+
+| Menu CMS | Sumber | Catatan |
+|---|---|---|
+| Beranda | `src/content/home/beranda.md` | Nama, sapaan, peran, label sosial, tautan sosial, dan paragraf perkenalan (Markdown). `operations.create/delete: false` supaya tetap satu file. |
+| Blog | `src/content/blog/*.md` | Frontmatter + body rich-text. Nama file = slug URL. |
+| Portofolio | `src/content/caseStudies/*.md` | Case study, tampil di `/portfolio/`. |
+| Proyek | `src/data/projects.yml` | Daftar kategori + proyek (ikon Solar, `url` kosong = tanpa tautan). |
+| Judul Halaman | `src/data/headers.yml` | Judul/tagline/deskripsi halaman Blog, Portofolio, Proyek + field SEO. |
+
+Field SEO: `seoTitle`/`seoDescription` kosong akan memakai `title`/`description`,
+jadi halaman tidak pernah kehilangan `<title>` atau meta description.
+
+### PostHog dihapus
+
+`src/components/posthog.astro` dan `src/layouts/PostHogLayout.astro` dihapus, seluruh
+halaman memakai `Layout` langsung. Tidak ada analitik pihak ketiga yang dimuat, dan
+`src/pages/privacy.md` diperbarui: hosting disebut Cloudflare Workers (static assets)
++ DNS Cloudflare, tanpa cookie, tanpa analitik. `src/components/Cookie.astro` yang
+tidak terpakai juga dihapus.
+
+## Preview, staging, dan produksi
+
+`wrangler.jsonc` sengaja **tanpa** blok `previews`: Worker ini assets-only tanpa
+binding, jadi tidak ada yang perlu ditimpa. (Blok `previews` di Wrangler hanya untuk
+binding/`vars`; `enabled`/`preview_urls` bukan key yang valid dan ditolak
+`wrangler deploy --dry-run`.)
+
+Model branch yang dipakai:
+
+| Branch | Tujuan | Domain |
+|---|---|---|
+| `main` | produksi | `danarwasis.my.id`, `www.danarwasis.my.id` |
+| selain `main` | preview/staging | URL preview Cloudflare (`https://<version-prefix>-danarwasis.<subdomain>.workers.dev`) |
+
+Langkah di dashboard (sekali saja):
+
+1. Workers & Pages → `danarwasis` → Settings → Build → hubungkan repo GitHub,
+   production branch `main`, build command `npm run build`, output `dist`.
+2. Settings → Build → aktifkan preview/non-production branch builds bila ingin
+   setiap branch menghasilkan URL preview.
+3. Domains → Add Domain → `danarwasis.my.id` dan `www` untuk produksi.
+4. Untuk staging dengan nama sendiri (`staging-danarwasis.my.id`): Add Domain →
+   pilih **Preview**; Cloudflare membuat wildcard DNS + sertifikat. Lindungi dengan
+   Cloudflare Access agar tidak diindeks/diakses publik.
+5. `npx wrangler preview` (open beta) tersedia untuk membuat Preview deployment dari
+   workstation, tetapi **butuh kredensial Cloudflare** — tidak dipakai di mesin ini.
+
+Catatan: Preview tidak mewarisi setting produksi. Preview berbasis Git integration
+selalu di-build dari commit branch tersebut, jadi hasilnya sama dengan build lokal.
+
 ## Cutover DNS (setelah Phase 2 tervalidasi di `*.workers.dev`)
 
 | Record | Sekarang (Netlify) | Setelah cutover |
@@ -193,8 +302,8 @@ cutover stabil minimal 7 hari.
 
 ## Catatan / known issues
 
-- `src/pages/privacy.md` masih menyebut Netlify sebagai hosting; perbarui saat
-  cutover Cloudflare.
+- `src/pages/privacy.md` sudah diperbarui untuk Cloudflare Workers + DNS Cloudflare,
+  tanpa cookie, tanpa analitik (PostHog dihapus).
 - Selama Phase 1, `astro build` tetap membutuhkan Notion (blog diambil saat build);
   `astro check` tidak.
 - Author RSS sudah diganti dari nama penulis template ke pemilik situs

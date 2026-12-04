@@ -1,7 +1,9 @@
 ---
 import { getCollection } from "astro:content";
-import PostHogLayout from "../../layouts/PostHogLayout.astro";
 import DefautLayout from "../../layouts/Layout.astro";
+import headers from "../../data/headers";
+
+const page = headers.blog;
 
 const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
 	(a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
@@ -13,18 +15,15 @@ const postsByYear = posts.reduce<Record<number, typeof posts>>((groups, post) =>
 	return groups;
 }, {});
 ---
-<PostHogLayout>
 	<DefautLayout
-		title="Zwinkle Blog, sekilas kehidupan"
-		description="Sekilas kisah kehidupan saya sebagai Mahasiswa (untuk sekarang ini, besok tidak tahu)">
+		title={page.seoTitle ?? page.title}
+		description={page.seoDescription ?? page.description ?? ""}>
 		<div class="grid gap-6 mt-32 max-w-3xl mx-auto px-12 mb-20 slide-enter-content">
 			<h1>
-				<span class="text-3xl lg:text-4xl font-bold font-lexend">Blog</span>
-				<span class="font-light text-sm">Zwinkle Blog, sekilas kehidupan</span>
+				<span class="text-3xl lg:text-4xl font-bold font-lexend">{page.title}</span>
+				{page.tagline && <span class="font-light text-sm">{page.tagline}</span>}
 			</h1>
-			<p>
-				Sekilas kisah kehidupan saya sebagai Mahasiswa (untuk sekarang ini, besok tidak tahu)
-			</p>
+			{page.description && <p>{page.description}</p>}
 			<div data-blog-list>
 				{
 					Object.entries(postsByYear)
@@ -64,4 +63,3 @@ const postsByYear = posts.reduce<Record<number, typeof posts>>((groups, post) =>
 			</div>
 		</div>
 	</DefautLayout>
-</PostHogLayout>

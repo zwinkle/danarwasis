@@ -1,26 +1,23 @@
 ---
 import { getCollection } from "astro:content";
-import PostHogLayout from "../layouts/PostHogLayout.astro";
 import Layout from "../layouts/Layout.astro";
+import headers from "../data/headers";
+
+const page = headers.portfolio;
 
 const caseStudies = (await getCollection("caseStudies", ({ data }) => !data.draft)).sort((a, b) =>
 	b.data.date.localeCompare(a.data.date),
 );
 ---
-
-<PostHogLayout>
 <Layout
-	title="Portfolio — Network Infrastructure"
-	description="Portfolio network infrastructure — case study, arsitektur, dan hasil nyata dari proyek infrastruktur yang pernah saya kerjakan."
+	title={page.seoTitle ?? page.title}
+	description={page.seoDescription ?? page.description ?? ""}
 >
 	<div class="flex min-h-screen p-12 max-w-4xl mx-auto relative">
 		<main class="w-full flex flex-col gap-8">
 			<div class="slide-enter-content">
-				<h1 class="text-3xl font-bold font-lexend dark:text-#e5e7eb">Portfolio</h1>
-				<p class="mt-2 opacity-75">
-					Case study infrastruktur jaringan — problem nyata, solusi, dan hasil yang terukur.
-					Bukan cuma "saya bisa config BGP", tapi <em>kenapa</em> dan <em>hasilnya apa</em>.
-				</p>
+				<h1 class="text-3xl font-bold font-lexend dark:text-#e5e7eb">{page.title}</h1>
+				{page.description && <p class="mt-2 opacity-75">{page.description}</p>}
 			</div>
 
 			<div class="flex flex-col gap-12">
@@ -60,4 +57,3 @@ const caseStudies = (await getCollection("caseStudies", ({ data }) => !data.draf
 		</main>
 	</div>
 </Layout>
-</PostHogLayout>

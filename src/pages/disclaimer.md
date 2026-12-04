@@ -1,7 +1,7 @@
 ---
 layout: '../layouts/PlainMarkdown.astro'
 title: 'Disclaimer'
-heroImage: '../assets/images/disclaimer.jpg'
+description: 'Penafian: konten situs disediakan apa adanya, tanpa jaminan.'
 ---
 
 # Disclaimer

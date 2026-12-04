@@ -1,0 +1,25 @@
+# Judul & deskripsi halaman daftar. Diedit lewat Pages CMS (menu "Judul Halaman").
+# `title`/`tagline`/`description` tampil di halaman; `seoTitle`/`seoDescription`
+# dipakai untuk <title>, Open Graph, dan meta description. Kosongkan seoTitle /
+# seoDescription untuk memakai title / description.
+
+blog:
+  title: Blog
+  tagline: Zwinkle Blog, sekilas kehidupan
+  description: Sekilas kisah kehidupan saya sebagai Mahasiswa (untuk sekarang ini, besok tidak tahu)
+  seoTitle: Zwinkle Blog, sekilas kehidupan
+  seoDescription: Sekilas kisah kehidupan saya sebagai Mahasiswa (untuk sekarang ini, besok tidak tahu)
+
+portfolio:
+  title: Portfolio
+  tagline: Network Infrastructure
+  description: Case study infrastruktur jaringan — problem nyata, solusi, dan hasil yang terukur.
+  seoTitle: Portfolio — Network Infrastructure
+  seoDescription: Portfolio network infrastructure — case study, arsitektur, dan hasil nyata dari proyek infrastruktur yang pernah saya kerjakan.
+
+projects:
+  title: Projects
+  tagline: Yang sedang dikerjakan dan sudah selesai
+  description: Memang tidak seberapa, karena saya juga masih belajar dan mencoba.
+  seoTitle: Zwinkle projects, sedikit project dari saya
+  seoDescription: Memang tidak seberapa, karena saya juga masih belajar dan mencoba.
