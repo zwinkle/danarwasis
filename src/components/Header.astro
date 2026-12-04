@@ -43,29 +43,61 @@ const iconLinks = [
 ];
 ---
 
-<nav class="px-8 py-6 w-full flex items-center justify-between fixed bottom-0 left-0 md:relative bg-l-base dark:bg-d-base z-100">
-	<a href="/" title="Beranda" aria-label="Beranda">
-		<div class="flex justify-between gap-2 font-bold">
-			<span class="i-myna-terminal w-6 h-6"></span>
-			<span class="hidden sm:block">Zwinkle</span>
+<!-- Pembungkus sticky + pita blur harus bersaudara (bukan parent-child) dengan
+     <nav>: elemen yang punya `backdrop-filter` menjadi backdrop root, sehingga
+     anaknya tidak bisa memblur konten di belakangnya. -->
+<div id="site-header" class="site-header">
+	<nav id="site-nav" class="px-8 py-6 w-full flex items-center justify-between fixed bottom-0 left-0 md:static bg-l-base dark:bg-d-base z-100">
+		<a href="/" title="Beranda" aria-label="Beranda">
+			<div class="flex justify-between gap-2 font-bold">
+				<span class="i-myna-terminal w-6 h-6"></span>
+				<span class="hidden sm:block">Zwinkle</span>
+			</div>
+		</a>
+		<div class="flex items-center gap-4">
+			{
+				links.map((link) => (
+					<a href={link.href} class=" flex items-center" title={link.label} aria-label={link.label}>
+						<span class={link.icon + " w-5 h-5 sm:hidden"} />
+						<span class=" hidden sm:block" >{link.label}</span>
+					</a>
+				))
+			}
+			{
+				iconLinks.map((link) => (
+					<a href={link.href} class=" flex items-center" rel="noopener" target="_blank" aria-label={link.label} title={link.label}>
+						<span class={link.icon + " w-5 h-5"} />
+					</a>
+				))
+			}
+			<ToggleTheme />
 		</div>
-	</a>
-	<div class="flex items-center gap-4">
-		{
-			links.map((link) => (
-				<a href={link.href} class=" flex items-center" title={link.label} aria-label={link.label}>
-					<span class={link.icon + " w-5 h-5 sm:hidden"} />
-					<span class=" hidden sm:block" >{link.label}</span>
-				</a>
-			))
-		}
-		{
-			iconLinks.map((link) => (
-				<a href={link.href} class=" flex items-center" rel="noopener" target="_blank" aria-label={link.label} title={link.label}>
-					<span class={link.icon + " w-5 h-5"} />
-				</a>
-			))
-		}
-		<ToggleTheme />
-	</div>
-</nav>
+	</nav>
+	<span class="site-header__fade" aria-hidden="true"></span>
+</div>
+
+<script>
+	// Desktop: header menjadi sticky lalu mengecil setelah halaman discroll.
+	// Ambang 8px mencegah kedipan saat scroll mikroskopis. Atributnya dipasang di
+	// semua ukuran layar, tetapi CSS hanya mengaktifkannya pada >= 768px (di
+	// mobile header tetap nav bawah yang sudah `fixed`).
+	const header = document.getElementById("site-header");
+	if (header) {
+		let ticking = false;
+		const apply = () => {
+			header.toggleAttribute("data-scrolled", window.scrollY > 8);
+			ticking = false;
+		};
+		apply();
+		window.addEventListener(
+			"scroll",
+			() => {
+				if (!ticking) {
+					ticking = true;
+					requestAnimationFrame(apply);
+				}
+			},
+			{ passive: true },
+		);
+	}
+</script>

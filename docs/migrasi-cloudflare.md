@@ -369,6 +369,74 @@ Kalau tidak ada, ikonnya tidak akan tampil.
 grep -c "i-myna-brand-facebook" dist/_astro/*.css   # harus >= 1
 ```
 
+### Header sticky, pita blur, dan judul halaman yang konsisten
+
+**Header sticky (desktop >= 768px).** `Header.astro` sekarang membungkus `<nav>` di
+dalam `<div id="site-header" class="site-header">` dan menambahkan
+`<span class="site-header__fade">` sebagai **saudara** `<nav>`, bukan anaknya.
+Skrip kecil menambahkan atribut `data-scrolled` saat `scrollY > 8`; CSS di
+`global.css` (di dalam `@media (min-width: 768px)`) memadatkan padding vertikal
+24px -> 8px (tinggi bar 72px -> 40px), memberi latar kaca
+`rgb(239 241 245 / 82%)` (gelap: `rgb(17 18 21 / 78%)`), dan menampilkan pita.
+
+Pita blur memakai **warna dan alpha yang sama** dengan header ditambah
+`backdrop-filter: blur(14px) saturate(150%)` yang sama, lalu memudar lewat
+`mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 60%) 55%, transparent)`.
+Karena warnanya menyambung, batas bawah header tidak tampak sebagai garis:
+selisih luminansi rata-rata antar baris di batas header hanya 0.12 (terang) dan
+-0.37 (gelap) dari skala 0-255.
+
+```
+[ header kaca 82% + blur 14px ]   <- mengecil 72 -> 40 px
+[ pita 32px: warna sama, mask ]   <- blur sama, memudar ke konten
+[ konten mengalir normal        ]
+```
+
+Catatan penting yang sempat menjebak:
+
+- `backdrop-filter` membuat elemen menjadi *backdrop root*. Pita yang diletakkan
+  sebagai **anak** elemen ber-`backdrop-filter` tidak bisa memblur konten di
+  belakangnya (efeknya nol, tanpa error). Karena itu pita harus saudara `<nav>`.
+- `mask-image` pada elemen yang **sama** dengan `backdrop-filter` juga membuat
+  blur tidak berefek di Chromium; mask harus di elemen terpisah.
+- Garis pemisah header memakai warna gradasi (bukan `border`/`box-shadow`),
+  sehingga tidak ada lompatan 1px yang menggeser konten.
+- Di mobile (<= 767px) header tetap nav bawah `fixed`; pita `display: none` dan
+  `data-scrolled` tidak berpengaruh. `prefers-reduced-motion` mematikan transisi.
+- `html { scroll-padding-top: 6rem }` + `#main { scroll-margin-top: 6rem }`
+  mencegah anchor/skip-link tertutup header.
+
+Verifikasi cepat tanpa membuka browser (Playwright, lebar 1280):
+
+```js
+// sebelum & sesudah, ukur energi tepi baris tepat di bawah header
+// rasio energi (dengan pita / tanpa pita) harus jauh di bawah 1
+// contoh hasil: 0.13  -> konten benar-benar terblur
+```
+
+**Judul halaman daftar yang konsisten.** Sebelumnya Blog menampilkan tagline
+sebaris dengan judul, Portofolio menyembunyikan tagline, dan Projects
+menampilkannya di tengah; halaman tag bahkan menulis judul/deskripsi langsung di
+kode. Sekarang semua memakai satu komponen `src/components/PageHeader.astro`:
+judul `text-3xl lg:text-4xl` bold, tagline `font-light text-sm`, deskripsi
+`opacity-75`, semuanya rata kiri dengan `gap-2`, dan jarak atas seragam
+(`mt-12`, sehingga judul selalu 48px di bawah header). Isi ketiga blok berasal
+dari `src/data/headers.yml` (menu **Judul Halaman** di CMS).
+
+Halaman tag (`/blog/tags/<tag>/`) memakai `PageHeader` untuk judul tag + jumlah
+postingan, dan `seoTitle`/`seoDescription` diambil dari `headers.blog` (bukan
+string hardcode) supaya perubahan dari CMS ikut berlaku.
+
+Cek konsistensi (semua halaman harus sama):
+
+```js
+// di /blog/, /portfolio/, /projects/:
+document.querySelector("main h1").getBoundingClientRect().top  // 120 px
+getComputedStyle(h1).fontSize        // 36px
+getComputedStyle(tagline).fontSize   // 14px, fontWeight 300
+getComputedStyle(deskripsi).opacity  // 0.75
+```
+
 ### Rollback upgrade
 
 ```bash

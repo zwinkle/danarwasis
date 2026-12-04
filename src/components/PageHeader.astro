@@ -1,0 +1,24 @@
+---
+/**
+ * Blok judul untuk halaman daftar (Blog, Portofolio, Projects, tag).
+ *
+ * Satu komponen dipakai semua halaman supaya tipografi dan jaraknya konsisten:
+ * judul besar, tagline kecil di bawahnya, lalu paragraf deskripsi. Semua field
+ * berasal dari `src/data/headers.yml` yang diedit lewat menu "Judul Halaman"
+ * di Pages CMS, jadi halaman baru cukup mengirim props yang sama.
+ */
+interface Props {
+	title: string;
+	// `null` mungkin muncul dari frontmatter/YAML kosong hasil edit CMS.
+	tagline?: string | null;
+	description?: string | null;
+}
+
+const { title, tagline, description } = Astro.props;
+---
+
+<header class="flex flex-col gap-2">
+	<h1 class="text-3xl lg:text-4xl font-bold font-lexend">{title}</h1>
+	{tagline && <p class="font-light text-sm">{tagline}</p>}
+	{description && <p class="opacity-75">{description}</p>}
+</header>

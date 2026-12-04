@@ -247,3 +247,88 @@ html.dark {
         background-position-x: -350%;
     }
 }
+
+/* Header sticky (desktop). Di layar kecil header tetap nav bawah `fixed`, jadi
+   seluruh gaya di bawah dibatasi >= 768px agar perilaku mobile tidak berubah.
+   Saat `data-scrolled` aktif (dipasang skrip di Header.astro) header memadat
+   dan latarnya menjadi kaca. Pita di bawahnya memakai warna & alpha yang sama
+   dengan header lalu memudar lewat mask, sehingga peralihan ke konten terlihat
+   menyatu (seamless) dalam kedua tema. */
+/* Pita blur hanya untuk header sticky desktop; di mobile header adalah nav
+   bawah, jadi pita tidak dipakai sama sekali. */
+.site-header__fade {
+    display: none;
+}
+
+@media (min-width: 768px) {
+    .site-header__fade {
+        display: block;
+    }
+
+    .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+    }
+
+    #site-nav {
+        padding-block: 1.5rem;
+        transition:
+            padding-block .22s ease,
+            background-color .22s ease;
+    }
+
+    #site-header[data-scrolled] #site-nav {
+        padding-block: .5rem;
+        background-color: rgb(239 241 245 / 82%);
+        -webkit-backdrop-filter: blur(14px) saturate(150%);
+        backdrop-filter: blur(14px) saturate(150%);
+    }
+
+    html.dark #site-header[data-scrolled] #site-nav {
+        background-color: rgb(17 18 21 / 78%);
+    }
+
+    /* Pita lanjutan: warna & alpha identik dengan header, diblur sama kuat,
+       lalu memudar lewat mask. Karena warnanya menyambung, batas bawah header
+       tidak terlihat sebagai garis. */
+    .site-header__fade {
+        position: absolute;
+        inset-inline: 0;
+        top: 100%;
+        height: 32px;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity .22s ease;
+        background-color: rgb(239 241 245 / 82%);
+        -webkit-backdrop-filter: blur(14px) saturate(150%);
+        backdrop-filter: blur(14px) saturate(150%);
+        -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 60%) 55%, transparent 100%);
+        mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 60%) 55%, transparent 100%);
+    }
+
+    html.dark .site-header__fade {
+        background-color: rgb(17 18 21 / 78%);
+    }
+
+    #site-header[data-scrolled] .site-header__fade {
+        opacity: 1;
+    }
+
+    /* Sticky header menutup bagian atas viewport: beri ruang saat lompat ke
+       anchor atau ke `#main` lewat tautan skip. */
+    html {
+        scroll-padding-top: 6rem;
+    }
+
+    #main {
+        scroll-margin-top: 6rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #site-nav,
+    .site-header__fade {
+        transition: none;
+    }
+}

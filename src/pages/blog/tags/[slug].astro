@@ -1,5 +1,7 @@
 ---
 import { getCollection } from "astro:content";
+import PageHeader from "../../../components/PageHeader.astro";
+import headers from "../../../data/headers";
 import DefautLayout from "../../../layouts/Layout.astro";
 
 export async function getStaticPaths() {
@@ -49,16 +51,13 @@ const postsByYear = posts.reduce<Record<number, typeof posts>>((acc, post) => {
 }, {});
 ---
 	<DefautLayout
-		title="Zwinkle Blog, sekilas kehidupan"
-		description="Sekilas kisah kehidupan saya sebagai Mahasiswa (untuk sekarang ini, besok tidak tahu)">
-		<div class="grid gap-6 mt-32 max-w-3xl mx-auto px-12 mb-20 slide-enter-content">
-			<h1>
-				<span class="text-3xl lg:text-4xl font-bold font-lexend capitalize">{displayTag}</span>
-			</h1>
-			<p>
-				Disini {posts.length}
-				{posts.length === 1 ? "postingan" : "postingan"} menggunakan tag "{displayTag}".
-			</p>
+		title={headers.blog.seoTitle ?? headers.blog.title}
+		description={headers.blog.seoDescription ?? headers.blog.description ?? ""}>
+		<div class="grid gap-6 mt-12 max-w-3xl mx-auto px-12 mb-20 slide-enter-content">
+			<PageHeader
+				title={displayTag}
+				description={`Disini ${posts.length} postingan menggunakan tag "${displayTag}".`}
+			/>
 			{
 				Object.entries(postsByYear)
 					.sort(([a], [b]) => parseInt(b) - parseInt(a))

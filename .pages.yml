@@ -236,7 +236,9 @@ content:
           - name: tagline
             label: Tagline
             type: string
-            description: Teks kecil di samping judul.
+            description: >-
+              Teks kecil di bawah judul. Tampil di Blog, Portofolio, dan
+              Projects; kosongkan bila tidak ingin ditampilkan.
           - name: description
             label: Deskripsi
             type: text

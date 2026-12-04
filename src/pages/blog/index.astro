@@ -1,6 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import DefautLayout from "../../layouts/Layout.astro";
+import PageHeader from "../../components/PageHeader.astro";
 import headers from "../../data/headers";
 
 const page = headers.blog;
@@ -18,12 +19,8 @@ const postsByYear = posts.reduce<Record<number, typeof posts>>((groups, post) =>
 	<DefautLayout
 		title={page.seoTitle ?? page.title}
 		description={page.seoDescription ?? page.description ?? ""}>
-		<div class="grid gap-6 mt-32 max-w-3xl mx-auto px-12 mb-20 slide-enter-content">
-			<h1>
-				<span class="text-3xl lg:text-4xl font-bold font-lexend">{page.title}</span>
-				{page.tagline && <span class="font-light text-sm">{page.tagline}</span>}
-			</h1>
-			{page.description && <p>{page.description}</p>}
+		<div class="grid gap-6 mt-12 max-w-3xl mx-auto px-12 mb-20 slide-enter-content">
+			<PageHeader title={page.title} tagline={page.tagline} description={page.description} />
 			<div data-blog-list>
 				{
 					Object.entries(postsByYear)
