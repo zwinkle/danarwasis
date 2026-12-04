@@ -68,6 +68,28 @@ dan URL tidak dikenal → halaman 404.
 `git revert` commit phase 1 di `main`; Netlify tetap bisa build versi lama.
 Karena belum ada perubahan DNS pada phase ini, rollback tidak menyentuh DNS.
 
+## Workers Builds (validasi tanpa DNS)
+
+Dashboard Cloudflare → Workers & Pages → Create → Connect to Git, pilih repo
+`zwinkle/danarwasis`.
+
+| Setting | Nilai |
+|---|---|
+| Project name | `danarwasis` |
+| Production branch | `feat/static-phase1` (sementara; ganti ke `main` setelah merge) |
+| Build command | `npm run build` |
+| Deploy command | `npx wrangler deploy` |
+| Root directory | `/` |
+| Build variables | `NODE_VERSION=22`, `NOTION_TOKEN`, `NOTION_BD_ID` |
+
+Jangan tambahkan custom domain atau ubah DNS pada tahap ini. Hasil build berupa
+URL `https://danarwasis.<subdomain>.workers.dev`.
+
+Validasi lokal yang sudah dilakukan: `npx wrangler deploy --dry-run` membaca 31
+file dari `dist/`, worker assets-only, tanpa binding. Smoke test `wrangler dev`:
+semua rute utama 200, URL asing 404 kustom, `/blog` → 307 ke `/blog/`
+(normalisasi trailing slash).
+
 ## Phase 2 — Cloudflare Workers + konten Git
 
 1. Export konten Notion ke Markdown (`src/content/blog/*.md`), pindahkan
