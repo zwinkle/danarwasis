@@ -1,13 +1,14 @@
 ---
-title: "Diterima di PTI UMS"
-description: "Ini adalah awal kisah saya memulai perkuliahan untuk pertama kali dalam hidup."
+title: Diterima di PTI UMS
+description: Ini adalah awal kisah saya memulai perkuliahan untuk pertama kali dalam hidup.
 date: 2022-09-05
 updated: 2025-12-16
 tags:
   - story
+thumbnail: /images/siwal-crop.jpg
 credit: zwinkle
+draft: false
 ---
-
 Ini adalah awal kisah saya memulai perkuliahan untuk pertama kali dalam hidup. Sebelumnya saya berasal dari SMK Negeri 2 Sragen, lulus pada tahun yang sama dengan tahun saya diterima kuliah. Tidak pernah terpikirkan sama sekali untuk berkuliah selama saya berada di bangku SMK. Namun, setelah saya lulus SMK, saya tidak mendapatkan restu untuk langsung bekerja oleh kedua orang tua saya, jadi mereka memberikan saran kepada saya untuk berkuliah saja terlebih dahulu.
 
 ## COVID-19
