@@ -4,7 +4,6 @@ import {
     presetIcons,
     presetTypography,
     presetUno,
-    presetWebFonts,
     transformerVariantGroup,
 } from 'unocss'
 export default defineConfig({
@@ -29,6 +28,11 @@ export default defineConfig({
         ]
     },
     theme: {
+        fontFamily: {
+            sans: 'Lexend, ui-sans-serif, system-ui, sans-serif',
+            lexend: 'Lexend, ui-sans-serif, system-ui, sans-serif',
+            mono: '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
+        },
         colors: {
             "d-base": "#111215",
             "d-on-base": "rgb(156 163 175)",
@@ -44,13 +48,6 @@ export default defineConfig({
             dark: "class",
         }),
         presetTypography(),
-        presetWebFonts({
-            provider: "google",
-            fonts: {
-                sans: "Lexend:300,400,500,700",
-                mono: "JetBrains Mono:400",
-            }
-        }),
         presetIcons({
             collections: {
                 myna: () => import("@iconify-json/mynaui/icons.json").then((i) => i.default),

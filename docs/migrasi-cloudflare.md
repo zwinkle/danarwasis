@@ -43,6 +43,8 @@ Perubahan:
 - `wrangler.jsonc` ditambahkan (assets `./dist`, `not_found_handling: 404-page`).
 - Dependency tak terpakai dihapus: `@astrojs/netlify`, `@netlify/functions`,
   `@upstash/redis`, `@astrojs/mdx`, `astro-expressive-code` (+2 plugin), `@types/bun`.
+- Font di-self-host (`public/fonts`, 3 file variable woff2 ~114 KB). `presetWebFonts`
+  dihapus karena menarik Google Fonts saat build dan timeout di container CI.
 
 Build memerlukan env (lokal: `.env`, CI: **Settings → Build → Build variables and
 secrets**). Ini **build-time**, bukan runtime: Worker yang di-deploy hanya
