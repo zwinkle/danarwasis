@@ -7,6 +7,10 @@ import yaml from "@rollup/plugin-yaml";
 export default defineConfig({
   site: "https://danarwasis.my.id",
   output: "static",
+  // Astro 7 mengubah default ke 'jsx' (spasi antar-elemen inline dihapus,
+  // seperti React). 'true' mempertahankan perilaku HTML-aware Astro 5/6 agar
+  // spasi di navigasi dan footer tidak hilang.
+  compressHTML: true,
   vite: {
     plugins: [ yaml() ]
   },

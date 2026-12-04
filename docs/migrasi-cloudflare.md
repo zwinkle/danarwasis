@@ -259,6 +259,96 @@ halaman memakai `Layout` langsung. Tidak ada analitik pihak ketiga yang dimuat, 
 + DNS Cloudflare, tanpa cookie, tanpa analitik. `src/components/Cookie.astro` yang
 tidak terpakai juga dihapus.
 
+## Phase 4 — Upgrade Astro 7 + UnoCSS 66
+
+Alasan upgrade: Astro 5.7 dan UnoCSS 0.61 sudah tertinggal (Vite 5, presets lama)
+dan makin sulit dapat perbaikan. Target: Astro 7.4, UnoCSS 66, Vite 8,
+TypeScript 5.9, Node >= 22.23.4.
+
+### Prasyarat Node
+
+Astro 7 mensyaratkan Node **>= 22.23.4**; sebelumnya mesin ini memakai Node
+22.23.3 yang dibundel Pi (`~/.local/share/pi-node/current/bin/node`).
+
+| Kebutuhan | Nilai |
+|---|---|
+| Node build lokal | `v26.14.0` lewat nvm (`~/.nvm`), alias `default` = `lts/*` |
+| Node runtime Pi | tetap `pi-node` 22.23.3, diletakkan **paling akhir** di `PATH` (`~/.zshenv`) |
+| Node build Cloudflare | 22.23.5 (sudah memenuhi syarat), tidak perlu diubah |
+
+Backup `~/.zshenv` sebelum diubah: `~/.zshenv.bak-20261204-235012`. Kalau perlu
+kembali ke perilaku lama, pulihkan file itu lalu hapus `~/.nvm`.
+
+Build manual di workstation:
+
+```bash
+export PATH="$HOME/.nvm/versions/node/v26.14.0/bin:$PATH"
+npm run build
+```
+
+### Perubahan kode yang wajib
+
+| File | Perubahan | Alasan |
+|---|---|---|
+| `package.json` | `astro@^7.4.14`, `unocss`/`@unocss/astro`/`@unocss/reset@^66.13.1`, `vite@8`, `typescript@5.9` | target upgrade |
+| `unocss.config.ts` | `presetUno` -> `presetWind3` | `presetUno` dihapus di UnoCSS 66 |
+| `astro.config.mjs` | `compressHTML: true` | Astro 7 mengubah default whitespace/HTML handling |
+| `src/content.config.ts` | `import { z } from "astro/zod"` | `z` dari `astro:content` sudah deprecated |
+| `src/pages/404.astro` | satu `</div>` penutup yang hilang | `astro check` Astro 7 menolak tag tidak tertutup (185 error) |
+| `src/styles/prose-page.css` | menggantikan `presetTypography` | lihat di bawah |
+
+### Tipografi artikel: `presetTypography` dipindahkan ke CSS sendiri
+
+`presetTypography` UnoCSS 66 ditulis ulang (port plugin typography Tailwind v4).
+Efeknya bukan sekadar kosmetik: warna teks berubah ke abu-abu Tailwind
+(`--un-prose-*` bawaan, bukan warna tema), heading `h1` jadi 800 dengan margin 0,
+jarak paragraf/list/hr/table berubah, dan lebar `.prose` dipatok `65ch`. Rata-rata
+halaman artikel jadi 500 px lebih pendek/tinggi.
+
+Karena itu preset dilepas dan aturan preset versi lama ditulis eksplisit di
+`src/styles/prose-page.css`, dimuat lewat `preflights` di `unocss.config.ts`
+(bukan `import` di layout). Urutan CSS yang dihasilkan jadi sama seperti sebelum
+upgrade: reset -> gaya artikel -> utilitas -> `global.css`. Konsekuensinya:
+
+- Utilitas di dalam artikel (mis. `font-normal`, `decoration-none`) tetap menang
+  atas gaya dasar artikel, seperti sebelumnya.
+- `global.css` tetap boleh menimpa nilai dasar artikel (padding `pre`, latar `code`).
+- Konsekuensi operasional: file itu dibaca saat konfigurasi UnoCSS dimuat, jadi
+  mengubahnya saat `npm run dev` perlu restart dev server.
+- Rata kanan-kiri (`text-justify`) dipasang eksplisit di `CaseStudyLayout.astro`
+  dan `PlainMarkdown.astro` saja, karena yang live sekarang memang begitu; blog
+  tetap rata kiri.
+
+### Verifikasi anti-regresi visual
+
+Upgrade tidak boleh mengubah tampilan. Pembuktian dilakukan dengan dua skrip
+Playwright di `/tmp/pwcheck` (bukan bagian repo):
+
+1. `stylecmp.cjs` — membandingkan computed style semua elemen di 10 halaman antara
+   build lama (`/tmp/dist-astro5`, disajikan `python3 -m http.server 8124`) dan
+   build baru (port 8123).
+2. `pixcmp.cjs` — screenshot full-page lalu dibandingkan piksel demi piksel
+   (`sharp`), untuk viewport 1280x900 dan 390x844, tema terang dan gelap.
+
+Hasil akhir: **0 perbedaan computed style** dan **identik piksel demi piksel** di
+10 halaman x 2 tema x 2 viewport. Satu-satunya selisih: `/404.html` 1-3 piksel
+(delta warna <= 24/765) karena gradien kini diinterpolasi di ruang warna `oklch`.
+
+Pemeriksaan fungsional (`verify.cjs`, 20 pemeriksaan) juga lulus di build baru:
+charset UTF-8, footer + atribusi, konten dari CMS, toggle tema sekali klik tanpa
+kilatan, `View Transition` aktif.
+
+### Rollback upgrade
+
+```bash
+git revert <commit-upgrade>   # atau: git checkout <commit-sebelum-upgrade> -- .
+npm ci
+npm run build
+```
+
+Tidak ada perubahan data/state: seluruh upgrade hanya file konfigurasi, kode, CSS,
+dan `package-lock.json`.
+
 ## Preview, staging, dan produksi
 
 `wrangler.jsonc` sengaja **tanpa** blok `previews`: Worker ini assets-only tanpa
@@ -312,3 +402,8 @@ cutover stabil minimal 7 hari.
   `src/content/blog/diterima-di-pti-ums.md` dan file draftnya dihapus.
 - Tautan internal blog memakai trailing slash (`/blog/<slug>/`) supaya tidak ada
   hop 307 dari `auto-trailing-slash`.
+- Build lokal **wajib** Node >= 22.23.4 (nvm, lihat Phase 4). Perintah build di
+  Workers Builds harus `npm run build` (bukan `bun run build`) karena lockfile
+  yang dipakai sekarang `package-lock.json`.
+- Mengubah `src/styles/prose-page.css` saat `npm run dev` perlu restart dev
+  server, karena file itu dibaca sebagai `preflights` di `unocss.config.ts`.

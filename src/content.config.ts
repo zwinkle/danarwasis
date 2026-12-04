@@ -1,5 +1,7 @@
-import { defineCollection, z } from "astro:content";
+import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
+// Astro 7: re-export `z` dari "astro:content" sudah deprecated.
+import { z } from "astro/zod";
 
 /**
  * Toleransi input dari editor non-teknis (Pages CMS / editor YAML):

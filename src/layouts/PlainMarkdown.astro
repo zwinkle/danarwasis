@@ -1,7 +1,6 @@
 ---
 import type { MarkdownLayoutProps } from "astro";
 import Layout from "./Layout.astro";
-import "../styles/prose-page.css";
 
 type Props = MarkdownLayoutProps<{
     title: string;
@@ -14,7 +13,7 @@ const { title, description } = Astro.props.frontmatter
 <Layout title={title} description={description}>
 	<div class="relative" id="top">
 		<div class="px-8">
-			<article class="max-w-3xl m-auto prose slide-enter-content pb32">
+			<article class="max-w-3xl m-auto prose text-justify slide-enter-content pb32">
 				<slot />
 			</article>
 		</div>

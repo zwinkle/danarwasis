@@ -1,11 +1,183 @@
-.prose h1 {
+/* Tipografi artikel (blog, case study, halaman Markdown).
+
+   Aturan di bawah dulu dihasilkan oleh `presetTypography` UnoCSS 0.61. Sejak
+   UnoCSS 66 preset tersebut ditulis ulang (port plugin typography Tailwind v4)
+   dengan warna, ukuran heading, dan jarak paragraf berbeda, sehingga tampilan
+   artikel ikut berubah hanya karena upgrade. Karena itu aturan preset lama
+   dipindahkan ke sini secara eksplisit.
+
+   Catatan: preset lama memakai `var(--un-prose-*)` yang tidak pernah
+   didefinisikan oleh proyek ini, jadi warna elemen praktis mengikuti warna
+   teks induk. Di sini nilai itu ditulis sebagai `inherit`/`currentColor` agar
+   tidak bergantung pada variabel yang tidak ada.
+
+   Ubah tampilan artikel di file ini; jangan menambahkan `presetTypography`
+   kembali tanpa membandingkan tangkapan layar sebelum/sesudah. */
+
+/* Heading: ukuran, ketebalan, dan jarak mengikuti preset lama. */
+.prose :where(h1, h2, h3, h4, h5, h6) {
+	font-weight: 600;
+	line-height: 1.25;
+}
+
+.prose :where(h1) {
+	margin: 1rem 0;
 	font-size: 2.5rem;
 }
 
-.prose {
-	text-align: justify;
+.prose :where(h2) {
+	margin: 1.75em 0 0.5em;
+	font-size: 1.75em;
 }
 
-li {
+.prose :where(h3) {
+	margin: 1.5em 0 0.5em;
+	font-size: 1.375em;
+}
+
+.prose :where(h4) {
+	margin: 1em 0;
+	font-size: 1.125em;
+}
+
+/* Blok teks dasar. */
+.prose :where(p, ul, ol, pre) {
+	margin: 1em 0;
+	line-height: 1.75;
+}
+
+.prose :where(a) {
+	text-decoration: underline;
+	font-weight: 500;
+}
+
+.prose :where(a code) {
+	color: inherit;
+}
+
+.prose :where(blockquote) {
+	margin: 1em 0;
+	padding-left: 1em;
+	font-style: italic;
+	border-left: 0.25em solid currentColor;
+}
+
+.prose :where(ul) {
+	list-style-type: disc;
+}
+
+.prose :where(ol) {
+	list-style-type: decimal;
+}
+
+.prose :where(ol, ul) {
+	padding-left: 1.25em;
+}
+
+.prose :where(ol[type="A"]) {
+	list-style-type: upper-alpha;
+}
+
+.prose :where(ol[type="a"]) {
+	list-style-type: lower-alpha;
+}
+
+.prose :where(ol[type="I"]) {
+	list-style-type: upper-roman;
+}
+
+.prose :where(ol[type="i"]) {
+	list-style-type: lower-roman;
+}
+
+.prose :where(ol[type="1"]) {
+	list-style-type: decimal;
+}
+
+/* Media dan tabel. */
+.prose :where(img, video) {
+	max-width: 100%;
+}
+
+.prose :where(figure, picture) {
+	margin: 1em 0;
+}
+
+.prose :where(figcaption) {
+	font-size: 0.875em;
+}
+
+.prose :where(table) {
+	display: block;
+	margin: 1em 0;
+	border-collapse: collapse;
+	overflow-x: auto;
+}
+
+/* Tanpa border, alasannya sama dengan `hr` di bawah: variabel
+   `--un-prose-borders` tidak pernah ada sehingga deklarasi preset gugur. */
+.prose :where(td, th) {
+	padding: 0.625em 1em;
+}
+
+/* Kode. Warna latar & perilaku pembungkusan diatur di global.css. */
+.prose :where(code) {
+	font-size: 0.875em;
+	font-weight: 600;
+	font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.prose :where(pre) {
+	padding: 1.25rem 1.5rem;
+	overflow-x: auto;
+	border-radius: 0.375rem;
+}
+
+.prose :where(pre, code) {
+	white-space: pre;
+	word-spacing: normal;
+	word-break: normal;
+	word-wrap: normal;
+	tab-size: 4;
+	hyphens: none;
+}
+
+.prose :where(pre code) {
+	font-weight: inherit;
+}
+
+/* Elemen lain. */
+/* Tanpa border: preset lama memakai `border: 1px solid var(--un-prose-hr)`
+   dengan variabel yang tidak pernah didefinisikan, jadi deklarasinya gugur dan
+   `hr` hanya mengandalkan kelas utilitas (`h-1px`, `bg-gray`). */
+.prose :where(hr) {
+	margin: 2em 0;
+	border: 0;
+}
+
+.prose :where(abbr) {
+	cursor: help;
+}
+
+.prose :where(kbd) {
+	border: 1px solid;
+	padding: 0.25rem 0.5rem;
+	font-size: 0.875em;
+	border-radius: 0.25rem;
+}
+
+.prose :where(details) {
+	margin: 1em 0;
+	padding: 1.25rem 1.5rem;
+}
+
+.prose :where(summary) {
+	cursor: pointer;
+	font-weight: 600;
+}
+
+/* Dibatasi ke dalam artikel: aturan global dulu hanya berlaku di halaman yang
+   mengimpor file ini, sekarang file ini dimuat sekali di Layout.astro. */
+.prose li {
 	margin: 0 0 1rem 0;
 }
