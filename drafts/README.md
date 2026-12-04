@@ -6,7 +6,8 @@ Tulis ide blog dalam format plain text di folder ini. Ketika sudah siap diparafr
 2. Bilang ke Hermes: "parafrase draft debugging-bgp-flap"
 3. Hermes akan membaca draft-mu dan menghasilkan versi blog yang lebih
    terstruktur, mengalir, dan menarik dibaca
-4. Copy hasil parafrase ke Notion → publish
+4. Simpan hasilnya sebagai `src/content/blog/<slug>.md` (atau lewat Pages CMS),
+   commit, lalu Cloudflare Workers Builds mem-publish otomatis
 
 ## Format draft
 

@@ -1,6 +1,7 @@
 ---
 import type { MarkdownLayoutProps } from "astro";
 import Layout from "./Layout.astro";
+import "../styles/prose-page.css";
 
 type Props = MarkdownLayoutProps<{
     title: string;
@@ -21,16 +22,3 @@ const { title, description } = Astro.props.frontmatter
 	<a href="#top" id="back-to-top" class="fixed bottom-4 right-4 m-4 i-solar-alt-arrow-up-bold w8 h8"> </a>
 </Layout>
 
-<style is:global>
-	.prose h1 {
-		font-size: 2.5rem;
-	}
-
-    .prose{
-        text-align: justify;
-    }
-    
-    li{
-        margin: 0 0 1rem 0;
-    }
-</style>

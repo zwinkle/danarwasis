@@ -9,6 +9,7 @@ Workers Static Assets, sekaligus merapikan sumber konten dan stack.
 |---|---|
 | Rendering | Full static (SSG). Tidak ada SSR/edge function untuk halaman publik. |
 | Urutan kerja | Phase 1: static-ize (tetap Netlify) → Phase 2: Cloudflare + sumber konten Git → Phase 3: atribusi & polish. |
+| Status | Phase 1 selesai & tervalidasi di `*.workers.dev`; Phase 2 (konten Git + CMS) selesai di branch `feat/static-phase1`. |
 | Sumber konten akhir | Markdown/YAML di Git, diedit lewat CMS visual (Pages CMS), commit otomatis ke repo. |
 | Deploy | Cloudflare Workers Builds terhubung ke GitHub (build & deploy dari `main`, preview per branch). |
 | Atribusi | Footer terlihat + `CREDITS.md` + README. Komentar HTML asli di footer dan `LICENSE` tidak diubah. |
@@ -18,12 +19,12 @@ Workers Static Assets, sekaligus merapikan sumber konten dan stack.
 ```
 GitHub (main) ──► Cloudflare Workers Builds ──► Worker "danarwasis"
                         │                        └── Static Assets (dist/)
-                        └── build env: NOTION_TOKEN, NOTION_BD_ID (Phase 1)
+                        └── build env: hanya NODE_VERSION (tanpa secret)
 DNS Cloudflare ──► Worker route (danarwasis.my.id, www)
 ```
 
-Phase 1 masih memakai Notion sebagai sumber saat **build**; Phase 2 memindahkan
-konten ke repo sehingga build tidak lagi butuh Notion.
+Sejak Phase 2 seluruh konten berasal dari repo (Markdown/YAML), sehingga build
+tidak memerlukan kredensial Notion maupun akses jaringan keluar.
 
 ## Phase 1 — Static (status: dikerjakan di branch `feat/static-phase1`)
 
@@ -46,15 +47,12 @@ Perubahan:
 - Font di-self-host (`public/fonts`, 3 file variable woff2 ~114 KB). `presetWebFonts`
   dihapus karena menarik Google Fonts saat build dan timeout di container CI.
 
-Build memerlukan env (lokal: `.env`, CI: **Settings → Build → Build variables and
-secrets**). Ini **build-time**, bukan runtime: Worker yang di-deploy hanya
-menyajikan `dist/` (assets-only, tanpa `main`), sehingga `vars` runtime tidak
-pernah dibaca sedangkan `astro build` hanya melihat `process.env` container CI.
-
-```
-NOTION_TOKEN=...        # integration token Notion (read-only ke database blog)
-NOTION_BD_ID=...        # ID database blog
-```
+Selama Phase 1, build memerlukan env Notion (lokal: `.env`, CI: **Settings →
+Build → Build variables and secrets**). Ini **build-time**, bukan runtime: Worker
+yang di-deploy hanya menyajikan `dist/` (assets-only, tanpa `main`), sehingga
+`vars` runtime tidak pernah dibaca sedangkan `astro build` hanya melihat
+`process.env` container CI. **Phase 2 menghapus kebutuhan ini** — `NOTION_TOKEN`
+dan `NOTION_BD_ID` sudah tidak dibaca siapa pun dan boleh dihapus dari dashboard.
 
 ### Validasi
 
@@ -85,7 +83,7 @@ Dashboard Cloudflare → Workers & Pages → Create → Connect to Git, pilih re
 | Build command | `npm run build` |
 | Deploy command | `npx wrangler deploy` |
 | Root directory | `/` |
-| Build variables | `NODE_VERSION=22`, `NOTION_TOKEN`, `NOTION_BD_ID` |
+| Build variables | `NODE_VERSION=22` (token Notion tidak diperlukan lagi) |
 
 Jangan tambahkan custom domain atau ubah DNS pada tahap ini. Hasil build berupa
 URL `https://danarwasis.<subdomain>.workers.dev`.
@@ -95,17 +93,47 @@ file dari `dist/`, worker assets-only, tanpa binding. Smoke test `wrangler dev`:
 semua rute utama 200, URL asing 404 kustom, `/blog` → 307 ke `/blog/`
 (normalisasi trailing slash).
 
-## Phase 2 — Cloudflare Workers + konten Git
+## Phase 2 — Konten dari Git + CMS (status: selesai di branch `feat/static-phase1`)
 
-1. Export konten Notion ke Markdown (`src/content/blog/*.md`), pindahkan
-   `projects.yml` dan `caseStudies` ke content collection.
-2. `src/content.config.ts` dengan `glob()` loader + schema zod; hapus
-   `src/lib/notion.ts`, `notion-astro-loader`, `@notionhq/client`, collection
-   `notionLoader` yang tidak terpakai.
-3. Upgrade Astro 5.7 → 7.4 (butuh Node ≥ 22.23.4), UnoCSS 0.61 → 66
+Sumber konten sekarang file di repo, bukan Notion:
+
+| Konten | Lokasi | Dibaca oleh |
+|---|---|---|
+| Artikel blog | `src/content/blog/<slug>.md` | `blog/index.astro`, `blog/[slug].astro`, `blog/tags/[slug].astro`, `rss.xml.js` |
+| Case study portfolio | `src/content/caseStudies/<slug>.md` | `portfolio.astro`, `portfolio/[slug].astro` |
+| Daftar proyek | `src/data/projects.yml` | `projects.astro` |
+
+Perubahan kode:
+
+- `src/content.config.ts`: collection `blog` dan `caseStudies` dengan `glob()`
+  loader + schema zod (`title`, `description`, `date`, `tags`, `draft`, …).
+  Frontmatter salah tipe menggagalkan `astro check`, bukan menghasilkan halaman rusak.
+- Halaman blog/tag/RSS membaca `getCollection('blog')`; `render(post)` menggantikan
+  pipeline `notion-rehype-k`/`rehype-toc`/shiki manual.
+- `getStaticPaths()` menghasilkan slug dari nama file (`post.id`), sehingga URL
+  `/blog/<slug>/` tidak berubah dan tetap kompatibel dengan URL lama.
+- `portfolio/[slug].astro` + `CaseStudyLayout.astro` menggantikan halaman Markdown
+  `src/pages/portfolio/*.md`; daftar portfolio tidak lagi menduplikasi judul/ringkasan.
+- Gaya `.prose` untuk halaman detail dipindah ke `src/styles/prose-page.css` agar
+  dipakai bersama `PlainMarkdown.astro` dan `CaseStudyLayout.astro`.
+- Dihapus: `src/lib/notion.ts`, `public/katex.css`, dependency `@notionhq/client`,
+  `notion-astro-loader`, `@shikijs/rehype`, `rehype-external-links`,
+  `rehype-accessible-emojis`.
+- `.pages.yml`: konfigurasi Pages CMS (blog, case study, daftar proyek). Media
+  upload masuk ke `public/images/` dan ditulis sebagai path `/images/...`.
+
+Kebijakan gambar: gambar konten **di-host di repo** (`public/images/...`), bukan
+URL host eksternal. Cover lama (`pingvin.danarwasis.my.id`) sudah mati (host
+Zeabur mengembalikan halaman error), jadi field `thumbnail` dikosongkan, bukan
+dipertahankan sebagai URL rusak.
+
+### Langkah lanjutan (terpisah dari Phase 2)
+
+1. Upgrade Astro 5.7 → 7.4 (butuh Node ≥ 22.23.4), UnoCSS 0.61 → 66
    (`presetUno` → `presetWind3`).
-4. Workers Builds: connect repo, build command `npm run build`,
-   deploy command `npx wrangler deploy`, env `NODE_VERSION=22`.
+2. Aktifkan repo di [pagescms.org](https://app.pagescms.org), pilih branch kerja,
+   lalu edit konten lewat UI (setiap simpan = commit).
+3. Hapus `NOTION_TOKEN`/`NOTION_BD_ID` dari Workers Builds variables.
 
 ## Cutover DNS (setelah Phase 2 tervalidasi di `*.workers.dev`)
 
@@ -124,7 +152,9 @@ cutover stabil minimal 7 hari.
   cutover Cloudflare.
 - Selama Phase 1, `astro build` tetap membutuhkan Notion (blog diambil saat build);
   `astro check` tidak.
-- `src/pages/rss.xml.js` mengisi `author: "Andika"` (nama penulis template asli);
-  perlu dikoreksi ke pemilik situs.
-- Draft `drafts/diterima-di-pti-ums.md` belum menjadi halaman; diputuskan pada Phase 2
-  (dipublikasikan sebagai Markdown atau dihapus).
+- Author RSS sudah diganti dari nama penulis template ke pemilik situs
+  (`<author>Zwinkle</author>` per item).
+- `drafts/diterima-di-pti-ums.md` sudah dipublikasikan sebagai
+  `src/content/blog/diterima-di-pti-ums.md` dan file draftnya dihapus.
+- Tautan internal blog memakai trailing slash (`/blog/<slug>/`) supaya tidak ada
+  hop 307 dari `auto-trailing-slash`.

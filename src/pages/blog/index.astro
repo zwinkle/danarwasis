@@ -1,22 +1,15 @@
 ---
-import {
-	getNotionPosts,
-	type NotionPostSummary,
-} from "../../lib/notion";
+import { getCollection } from "astro:content";
 import PostHogLayout from "../../layouts/PostHogLayout.astro";
 import DefautLayout from "../../layouts/Layout.astro";
 
-const posts = await getNotionPosts();
-const postsByYear = posts.reduce<Record<number, NotionPostSummary[]>>((groups, post) => {
-	if (!post.createdAt) {
-		return groups;
-	}
+const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
+	(a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
 
-	const year = new Date(post.createdAt).getFullYear();
-	if (!groups[year]) {
-		groups[year] = [];
-	}
-	groups[year].push(post);
+const postsByYear = posts.reduce<Record<number, typeof posts>>((groups, post) => {
+	const year = post.data.date.getFullYear();
+	(groups[year] ??= []).push(post);
 	return groups;
 }, {});
 ---
@@ -45,27 +38,20 @@ const postsByYear = posts.reduce<Record<number, NotionPostSummary[]>>((groups, p
 							</div>
 							<ul class="mt-4 z-50 gap-4 grid slide-enter-content">
 							{yearlyPosts
-								.sort((a, b) => {
-									const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
-									const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
-									return dateB - dateA;
-								})
 								.map((post, postIndex: number) => (
 									<li
 										class="mt-2 relative"
 										style={`--enter-stage: ${yearIndex > 0 ? yearIndex : ""}${postIndex + 2} !important;`}>
 										<a
-											href={`/blog/${post.slug}`}
+											href={`/blog/${post.id}/`}
 											class="inline-block duration-200 transition-all transform inline-flex items-end gap-4 opacity-90 hover:opacity-100">
 											<p>
-												{post.title}
+												{post.data.title}
 												<span class="text-xs text-gray-500 inline-block">
-													{post.createdAt
-														? new Date(post.createdAt).toLocaleDateString("en-US", {
+													{post.data.date.toLocaleDateString("en-US", {
 														day: "2-digit",
 														month: "long",
-													})
-													: ""}
+													})}
 												</span>
 											</p>
 										</a>

@@ -1,0 +1,156 @@
+# Konfigurasi Pages CMS (https://pagescms.org) — CMS visual berbasis Git.
+# File ini hanya menjelaskan "apa yang boleh diedit"; tidak memengaruhi build.
+# Semua perubahan dari CMS menjadi commit di branch yang sedang dibuka.
+
+media:
+  input: public/images
+  output: /images
+
+content:
+  - name: blog
+    label: Blog
+    type: collection
+    path: src/content/blog
+    # Nama file = slug URL (/blog/<slug>/). Jangan pakai prefiks tanggal
+    # agar URL yang sudah terindeks mesin pencari tidak berubah.
+    filename: "{primary}.md"
+    view:
+      fields: [title, date, tags, draft]
+      primary: title
+      default: { sort: date, order: desc }
+    fields:
+      - name: title
+        label: Judul
+        type: string
+        required: true
+      - name: description
+        label: Deskripsi
+        type: text
+        required: true
+        description: Ringkasan 1-2 baris. Dipakai untuk meta description dan RSS.
+      - name: date
+        label: Tanggal terbit
+        type: date
+        required: true
+      - name: updated
+        label: Terakhir diperbarui
+        type: date
+        description: Opsional. Isi hanya jika artikel benar-benar direvisi.
+      - name: tags
+        label: Tag
+        type: string
+        list: true
+        description: Satu tag per baris. Tag otomatis menjadi halaman /blog/tags/<tag>/.
+      - name: thumbnail
+        label: Gambar cover
+        type: image
+        description: >-
+          Opsional. Unggah ke media library (tersimpan di public/images/...).
+          Jangan memakai URL host lain — host eksternal bisa mati dan gambar jadi rusak.
+      - name: credit
+        label: Kredit gambar
+        type: string
+        description: Sumber/kredit gambar cover, mis. nama pemilik foto.
+      - name: draft
+        label: Draf (belum dipublikasikan)
+        type: boolean
+        default: false
+      - name: body
+        label: Isi artikel
+        type: rich-text
+
+  - name: caseStudies
+    label: Portfolio (case study)
+    type: collection
+    path: src/content/caseStudies
+    filename: "{primary}.md"
+    view:
+      fields: [title, date]
+      primary: title
+      default: { sort: date, order: desc }
+    fields:
+      - name: title
+        label: Judul
+        type: string
+        required: true
+      - name: description
+        label: Deskripsi singkat
+        type: text
+        required: true
+        description: Dipakai untuk meta description halaman detail.
+      - name: date
+        label: Periode
+        type: string
+        required: true
+        description: Teks bebas, mis. 2024-08. Hanya untuk pengurutan dan label.
+      - name: brief
+        label: Ringkasan kartu
+        type: text
+        required: true
+        description: 1-2 baris yang tampil di halaman /portfolio/.
+      - name: stack
+        label: Stack / perangkat
+        type: string
+        required: true
+        description: Mis. Fortinet FortiGate, BGP, IPSec, Python/Netmiko
+      - name: tags
+        label: Tag
+        type: string
+        list: true
+      - name: draft
+        label: Draf (belum dipublikasikan)
+        type: boolean
+        default: false
+      - name: body
+        label: Isi case study
+        type: rich-text
+
+  - name: projects
+    label: Daftar proyek
+    type: file
+    path: src/data/projects.yml
+    fields:
+      # Empat kategori di bawah sengaja ditulis eksplisit (bukan component)
+      # agar struktur YAML tidak berubah saat disimpan dari CMS.
+      - name: network
+        label: Network
+        type: object
+        list: true
+        fields: &projectFields
+          - name: name
+            label: Nama proyek
+            type: string
+            required: true
+          - name: description
+            label: Deskripsi
+            type: text
+            required: true
+          - name: url
+            label: URL
+            type: string
+            description: Kosongkan untuk menonaktifkan link.
+          - name: image
+            label: Ikon
+            type: string
+            description: Class ikon Solar, mis. i-solar-globus-bold-duotone
+      - name: python
+        label: Python
+        type: object
+        list: true
+        fields: *projectFields
+      - name: web
+        label: Web
+        type: object
+        list: true
+        fields: *projectFields
+      - name: college
+        label: Kuliah
+        type: object
+        list: true
+        fields: *projectFields
+
+settings:
+  content:
+    # Pertahankan key frontmatter yang tidak dijelaskan di atas (mis. field
+    # tambahan di masa depan) saat file disimpan dari CMS.
+    merge: true

@@ -1,44 +1,30 @@
-import { SITE_DESCRIPTION, SITE_TITLE } from "../consts";
-import { getNotionPosts, getNotionPost } from "../lib/notion";
 import rss from "@astrojs/rss";
+import { getCollection, render } from "astro:content";
+import { experimental_AstroContainer as AstroContainer } from "astro/container";
+import { SITE_DESCRIPTION, SITE_TITLE } from "../consts";
 
 export async function GET(context) {
-  function getExcerpt(html, count = 1) {
-    if (!html) return "";
+  const container = await AstroContainer.create();
 
-    const plainText = html.replace(/<[^>]*>/g, " ");
-
-    const cleanText = plainText.replace(/\s+/g, " ").trim();
-
-    const sentences = cleanText.split(".").filter(sentence => sentence.trim() !== "");
-    const excerpt = sentences.slice(0, count).join(".");
-
-    return excerpt.trim();
-  }
-
-  const summaries = await getNotionPosts();
-  const posts = await Promise.all(
-    summaries.map(async (summary) => {
-      const detail = await getNotionPost(summary.slug);
-      return detail ? { summary, detail } : null;
-    })
+  const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
   );
 
-  const items = posts
-    .filter((item) => item !== null)
-    .map((item) => {
-      const { summary, detail } = item;
+  const items = await Promise.all(
+    posts.map(async (post) => {
+      const { Content } = await render(post);
 
       return {
-      categories: summary.tags,
-      author: "Andika",
-      link: `/blog/${summary.slug}/`,
-      title: summary.title || "=--",
-      pubDate: summary.createdAt ? new Date(summary.createdAt) : new Date(),
-      description: getExcerpt(detail.html || ""),
-      content: detail.html,
+        categories: post.data.tags,
+        author: "Zwinkle",
+        link: `/blog/${post.id}/`,
+        title: post.data.title,
+        pubDate: post.data.date,
+        description: post.data.description,
+        content: await container.renderToString(Content),
       };
-    });
+    }),
+  );
 
   return rss({
     title: SITE_TITLE,

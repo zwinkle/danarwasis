@@ -1,0 +1,11 @@
+.prose h1 {
+	font-size: 2.5rem;
+}
+
+.prose {
+	text-align: justify;
+}
+
+li {
+	margin: 0 0 1rem 0;
+}

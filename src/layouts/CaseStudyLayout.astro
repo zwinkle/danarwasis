@@ -1,0 +1,22 @@
+---
+import Layout from "./Layout.astro";
+import "../styles/prose-page.css";
+
+interface Props {
+	title: string;
+	description: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<Layout title={title} description={description}>
+	<div class="relative" id="top">
+		<div class="px-8">
+			<article class="max-w-3xl m-auto prose slide-enter-content pb32">
+				<slot />
+			</article>
+		</div>
+	</div>
+	<a href="#top" id="back-to-top" class="fixed bottom-4 right-4 m-4 i-solar-alt-arrow-up-bold w8 h8"> </a>
+</Layout>

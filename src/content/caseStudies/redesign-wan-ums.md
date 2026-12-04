@@ -1,7 +1,14 @@
 ---
-layout: ../../layouts/PlainMarkdown.astro
 title: "Redesign WAN — 12 Cabang ke SD-WAN"
 description: "Migrasi 12 site kampus dari static routing ke SD-WAN berbasis BGP. Zero-downtime, latency turun 40%, failover < 3 detik."
+date: "2024-08"
+tags:
+  - SD-WAN
+  - BGP
+  - Fortinet
+  - QoS
+brief: "Migrasi 12 site dari static routing ke SD-WAN berbasis BGP, zero-downtime. Latency turun 40%, failover dari 30 detik ke < 3 detik."
+stack: "Fortinet FortiGate, BGP, IPSec, Python/Netmiko"
 ---
 
 ## Konteks

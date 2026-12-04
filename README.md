@@ -1,10 +1,9 @@
 # Zwinkle - Personal Blog & Portfolio
 
-[![Netlify Status](https://api.netlify.com/api/v1/badges/580ae834-573d-4257-84e2-666393dd50b4/deploy-status?branch=main)](https://app.netlify.com/projects/danarwasis/deploys)
-
 Simple and clean blog/portfolio website built with <a href="https://astro.build/" target="_blank">Astro</a> and <a href="https://(https://unocss.dev/)" target="_blank">UnoCSS</a>.
 
-Visit [danarwasis.my.id](https://danarwasis.my.id) for live preview
+Visit [danarwasis.my.id](https://danarwasis.my.id) for live preview. Situs di-deploy sebagai
+static assets di Cloudflare Workers (tanpa SSR/edge function).
 
 <!-- image -->
 
@@ -55,6 +54,38 @@ yarn dev
 5. Edit and deploy your changes!
 
 If you wanna modify this project you can follow the [Astro documentation](https://docs.astro.build/getting-started) and [UnoCSS documentation](https://unocss.dev/guide/).
+
+## Menulis konten
+
+Semua konten berasal dari file di repo ini — tidak ada database eksternal dan
+tidak ada secret yang dibutuhkan untuk build.
+
+| Konten | Lokasi |
+|---|---|
+| Artikel blog | `src/content/blog/<slug>.md` (nama file = URL `/blog/<slug>/`) |
+| Case study portfolio | `src/content/caseStudies/<slug>.md` |
+| Daftar proyek | `src/data/projects.yml` |
+| Gambar/cover | `public/images/...` |
+
+Contoh frontmatter artikel:
+
+```yaml
+---
+title: "Judul artikel"
+description: "Ringkasan 1-2 baris untuk meta description dan RSS."
+date: 2024-08-17
+tags:
+  - networking
+# thumbnail: /images/blog/<slug>/cover.jpg   # opsional
+draft: false
+---
+
+Isi artikel dalam Markdown.
+```
+
+Mengedit lewat CMS visual: hubungkan repo ini di [Pages CMS](https://app.pagescms.org)
+(konfigurasi ada di `.pages.yml`). Setiap penyimpanan menjadi commit, lalu build
+otomatis berjalan. Detail alur migrasi ada di [`docs/migrasi-cloudflare.md`](docs/migrasi-cloudflare.md).
 
 ## Contributing & Forking
 
