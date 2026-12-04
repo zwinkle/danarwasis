@@ -2,6 +2,41 @@ import { defineCollection, z } from "astro:content";
 import { glob } from "astro/loaders";
 
 /**
+ * Toleransi input dari editor non-teknis (Pages CMS / editor YAML):
+ * field opsional bisa tersimpan sebagai `null` atau string kosong, bukan
+ * dihilangkan. Tanpa normalisasi ini, `astro check` gagal hanya karena satu
+ * field kosong — bukan karena isi artikel salah.
+ */
+const optionalText = z
+	.string()
+	.nullish()
+	.transform((value) => (value && value.trim() !== "" ? value.trim() : undefined));
+
+const optionalDate = z
+	.union([z.string(), z.date()])
+	.nullish()
+	.transform((value) => {
+		if (value instanceof Date) return value;
+		if (!value || value.trim() === "") return undefined;
+		const parsed = new Date(value);
+		return Number.isNaN(parsed.valueOf()) ? undefined : parsed;
+	});
+
+const requiredDate = z.union([z.string(), z.date()]).transform((value, ctx) => {
+	const parsed = value instanceof Date ? value : new Date(value);
+	if (Number.isNaN(parsed.valueOf())) {
+		ctx.addIssue({ code: "custom", message: `Tanggal tidak valid: ${String(value)}` });
+		return z.NEVER;
+	}
+	return parsed;
+});
+
+const tagList = z
+	.array(z.string())
+	.nullish()
+	.transform((tags) => (tags ?? []).map((tag) => tag.trim()).filter(Boolean));
+
+/**
  * Blog berbasis file Markdown di `src/content/blog/*.md`.
  * Frontmatter divalidasi saat `astro build`/`astro check`, jadi salah tulis
  * field akan gagal build, bukan diam-diam menghasilkan halaman rusak.
@@ -13,16 +48,19 @@ const blog = defineCollection({
 		title: z.string(),
 		description: z.string(),
 		/** Tanggal terbit, format YAML: 2022-09-05 */
-		date: z.coerce.date(),
+		date: requiredDate,
 		/** Tanggal revisi terakhir (opsional, hanya informatif). */
-		updated: z.coerce.date().optional(),
-		tags: z.array(z.string()).default([]),
+		updated: optionalDate,
+		tags: tagList,
 		/** Path gambar cover, mis. /images/blog/slug/cover.jpg (opsional). */
-		thumbnail: z.string().optional(),
+		thumbnail: optionalText,
 		/** Kredit gambar cover. */
-		credit: z.string().optional(),
+		credit: optionalText,
 		/** true = tidak ikut di-build/di-list (untuk draf). */
-		draft: z.boolean().default(false),
+		draft: z
+			.boolean()
+			.nullish()
+			.transform((value) => value ?? false),
 	}),
 });
 
@@ -37,12 +75,15 @@ const caseStudies = defineCollection({
 		description: z.string(),
 		/** Periode proyek, format bebas: "2024-08" */
 		date: z.string(),
-		tags: z.array(z.string()).default([]),
+		tags: tagList,
 		/** Ringkasan satu-dua baris untuk kartu di halaman daftar. */
 		brief: z.string(),
 		/** Teknologi/perangkat yang dipakai. */
 		stack: z.string(),
-		draft: z.boolean().default(false),
+		draft: z
+			.boolean()
+			.nullish()
+			.transform((value) => value ?? false),
 	}),
 });
 
