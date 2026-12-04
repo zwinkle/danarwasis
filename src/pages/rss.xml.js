@@ -2,8 +2,6 @@ import { SITE_DESCRIPTION, SITE_TITLE } from "../consts";
 import { getNotionPosts, getNotionPost } from "../lib/notion";
 import rss from "@astrojs/rss";
 
-export const prerender = false;
-
 export async function GET(context) {
   function getExcerpt(html, count = 1) {
     if (!html) return "";

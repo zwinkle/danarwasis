@@ -1,12 +1,12 @@
 import UnoCss from "unocss/astro";
 import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
-import netlify from '@astrojs/netlify';
 import yaml from "@rollup/plugin-yaml";
 
 // https://astro.build/config
 export default defineConfig({
   site: "https://danarwasis.my.id",
+  output: "static",
   vite: {
     plugins: [ yaml() ]
   },
@@ -18,8 +18,4 @@ export default defineConfig({
     }),
     UnoCss({ injectReset: true }),
   ],
-  output: "server",
-  adapter: netlify({
-    edgeMiddleware: true
-  }),
 });

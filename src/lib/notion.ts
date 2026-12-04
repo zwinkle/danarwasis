@@ -40,7 +40,10 @@ const noopLogger: Logger = {
 let cachedNotionClient: Client | null = null;
 
 function getEnvVar(key: "NOTION_TOKEN" | "NOTION_BD_ID"): string {
-  const value = process.env[key];
+  // `process.env` berlaku di CI/Netlify; `import.meta.env` dipakai agar file .env
+  // lokal ikut terbaca saat build static (Vite tidak menyalin .env ke process.env).
+  const runtimeEnv = (import.meta as ImportMeta & { env?: Record<string, string | undefined> }).env;
+  const value = process.env[key] ?? runtimeEnv?.[key];
   if (!value) {
     throw new Error(`Missing ${key} environment variable`);
   }

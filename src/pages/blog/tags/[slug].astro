@@ -3,20 +3,40 @@ import DefautLayout from "../../../layouts/Layout.astro";
 import { getNotionPosts, type NotionPostSummary } from "../../../lib/notion";
 import PostHogLayout from "../../../layouts/PostHogLayout.astro";
 
-export const prerender = false;
+export async function getStaticPaths() {
+	const posts = await getNotionPosts();
+	const tags = new Map<string, string>();
+
+	for (const post of posts) {
+		for (const tag of post.tags) {
+			const value = tag.trim();
+			if (!value) continue;
+
+			const key = value.toLowerCase();
+			if (!tags.has(key)) {
+				tags.set(key, value);
+			}
+		}
+	}
+
+	return [...tags.values()].map((tag) => ({ params: { slug: tag } }));
+}
 
 type TaggedPost = NotionPostSummary & {
 	publishedAt: Date | null;
 	isIdLang?: boolean;
 };
 
-const rawTag = Astro.params.slug;
-
-if (!rawTag) {
-	return Astro.rewrite("/404");
+function decodeTag(value: string): string {
+	try {
+		return decodeURIComponent(value);
+	} catch {
+		return value;
+	}
 }
 
-const tag = decodeURIComponent(rawTag);
+const rawTag = Astro.params.slug ?? "";
+const tag = decodeTag(rawTag);
 const normalizedTag = tag.toLowerCase();
 
 const posts = (await getNotionPosts())
